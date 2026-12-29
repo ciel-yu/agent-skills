@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Rewrite the legacy fee-calculation engine in src/billing/fees.ts to replace the nested switch table with a rule pipeline without changing any outputs, rounding quirks, or thrown error types.",
+    "should_trigger": true
+  },
+  {
+    "query": "Move src/auth/session-token.ts into packages/security/src/token.ts and keep existing callers across the monorepo working while we migrate imports.",
+    "should_trigger": true
+  },
+  {
+    "query": "Migrate our Express order routes in src/api/orders.ts to Fastify 5 while keeping HTTP status codes, JSON response shapes, and database side effects identical.",
+    "should_trigger": true
+  },
+  {
+    "query": "Upgrade our data layer from CommonJS require() and node-fetch v2 to native ESM and undici without breaking retry behavior or timeout errors.",
+    "should_trigger": true
+  },
+  {
+    "query": "Audit what could break if we split src/notifications/dispatcher.ts into email and webhook modules and produce a safe migration plan before touching code.",
+    "should_trigger": true
+  },
+  {
+    "query": "Clean up the variable names and flatten the early returns inside parseQueryFlag() in this 25-line helper.",
+    "should_trigger": false
+  },
+  {
+    "query": "Run Prettier and fix trailing-comma ESLint warnings across src/components/.",
+    "should_trigger": false
+  },
+  {
+    "query": "Build a new webhook endpoint POST /api/v1/refunds that validates Stripe signatures and inserts rows into the refunds table.",
+    "should_trigger": false
+  },
+  {
+    "query": "Change our subscription proration logic so mid-cycle downgrades issue immediate card refunds instead of next-invoice credits.",
+    "should_trigger": false
+  },
+  {
+    "query": "Fix the off-by-one bug in paginateResults() where the last item of page 1 is duplicated at the top of page 2.",
+    "should_trigger": false
+  }
+]

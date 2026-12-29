@@ -1,0 +1,9 @@
+Locked decisions from turns 1-2:
+- Product: PlanLens — browser-based PostgreSQL `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` bottleneck inspector for backend engineers debugging slow production queries without uploading query plans to third-party servers.
+- Privacy & AI scope: 100% client-side deterministic execution in the browser (zero backend storage, zero AI/LLM calls — `AI capabilities: None (deterministic workflow)`).
+- Core capabilities for v1:
+  1. Plan JSON parser & cost hotspot ranker: Accepts pasted or `.json` file-dropped Postgres `EXPLAIN (FORMAT JSON)` output (up to 10 MB) and ranks plan nodes by exclusive execution time, buffer reads, and row-estimate skew (`actual_rows / plan_rows`).
+  2. Node inspection & SQL snippet correlation: Highlights Seq Scans on tables >10k rows, nested-loop amplification, and disk spills (`external merge`), showing per-node timing/buffer metrics.
+  3. Shareable static snapshot export: Exports a self-contained redacted `.html` report (stripping literal filter values when "Redact literals" toggle is on, default ON).
+- Error handling: Non-JSON input, non-Postgres plan schemas, or `EXPLAIN` text format (non-JSON) show an inline validation error with the exact command `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) <query>;` to copy.
+- Unresolved item: Screen layout, view regions, and empty/loading/error UI states have not been chosen yet.

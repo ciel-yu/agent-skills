@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Review this PR diff against docs/architecture/service-layering.md and score how closely it matches.",
+    "should_trigger": true
+  },
+  {
+    "query": "Audit src/payments/ against CONTRIBUTING_PATTERNS.md and list every rule violation with evidence.",
+    "should_trigger": true
+  },
+  {
+    "query": "Check whether src/handlers/createOrder.ts and src/handlers/getOrder.ts follow docs/api-conventions.md.",
+    "should_trigger": true
+  },
+  {
+    "query": "Run a repo-wide pattern match review of our backend against ADR-004-hexagonal-boundaries.md before cutting v2.",
+    "should_trigger": true
+  },
+  {
+    "query": "Compare our staged git diff to docs/patterns/cancellation-and-errors.md and return the dimension match score.",
+    "should_trigger": true
+  },
+  {
+    "query": "Review PR #142 for bugs, race conditions, and missing edge-case tests before I merge.",
+    "should_trigger": false
+  },
+  {
+    "query": "Run ESLint and Prettier across src/ and fix any semicolon, import-order, or indentation issues.",
+    "should_trigger": false
+  },
+  {
+    "query": "Review our order service against clean architecture best practices and SOLID principles.",
+    "should_trigger": false
+  },
+  {
+    "query": "Rewrite docs/architecture/service-layering.md to clarify repository boundaries and add sequence diagrams.",
+    "should_trigger": false
+  },
+  {
+    "query": "Refactor src/handlers/createOrderHandler.ts to move the SQL query into OrderService.",
+    "should_trigger": false
+  }
+]

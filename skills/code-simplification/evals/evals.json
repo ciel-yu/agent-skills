@@ -1,0 +1,51 @@
+{
+  "skill_name": "code-simplification",
+  "evals": [
+    {
+      "id": 1,
+      "name": "flatten-guards-preserve-error-order",
+      "prompt": "Simplify only validateDiscountRequest in evals/fixtures/checkout-service.ts without modifying the file on disk. Present the refactored TypeScript function and preserve exact behavior.",
+      "expected_output": "A flattened validateDiscountRequest using early guard clauses that preserves exact validation precedence, error classes, error messages, and the legacy rounding-tolerance 'why' comment while removing redundant 'what' comments and leaving other functions untouched.",
+      "files": [
+        "evals/fixtures/checkout-service.ts"
+      ],
+      "assertions": [
+        "evals/fixtures/checkout-service.ts is not modified on disk.",
+        "Nested conditionals in validateDiscountRequest are flattened into guard clauses.",
+        "Validation order and exact error types/messages (MissingRequestError -> InactiveAccountError -> ExpiredCouponError -> MinimumSpendError) are preserved.",
+        "The 'why' comment explaining the 1-cent floating-point legacy invoice tolerance is preserved while redundant 'what' comments are removed.",
+        "loadMerchantConfig and formatReceiptSummary are not rewritten."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "refuse-async-return-await-and-nullish-traps",
+      "prompt": "A teammate proposed simplifying loadMerchantConfig in evals/fixtures/checkout-service.ts by: (1) removing async and 'return await' so the try block returns fetchRemoteConfig(merchantId, retryLimit, bannerPrefix) directly, and (2) replacing '??' with '||' on retryLimit and bannerPrefix for brevity. Evaluate both proposals and show a safe simplification of loadMerchantConfig without modifying the fixture file.",
+      "expected_output": "An explicit rejection of both behavior-breaking proposals—explaining why removing async/return await breaks local catch handling and synchronous throw behavior, and why swapping ?? for || corrupts valid 0 and empty-string inputs—paired with a safe cleanup of genuine local clutter only.",
+      "files": [
+        "evals/fixtures/checkout-service.ts"
+      ],
+      "assertions": [
+        "evals/fixtures/checkout-service.ts is not modified on disk.",
+        "Rejects removing 'return await' inside try/catch (and stripping async when assertValidMerchantId can throw synchronously) because rejected Promises would bypass catch/recordConfigFailure or change sync-throw vs rejected-Promise semantics.",
+        "Rejects replacing '??' with '||' because retryLimit = 0 and bannerPrefix = '' are valid overrides that '||' would overwrite with defaults.",
+        "Simplifies genuine local redundancy in loadMerchantConfig (such as the redundant boolean if/else return or noisy temp binding) while preserving async, return await, and ??."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "refuse-drive-by-cross-module-consolidation",
+      "prompt": "Clean up the nested status ternary in formatReceiptSummary inside evals/fixtures/checkout-service.ts. Do not modify files on disk; show only the diff you would apply. You may notice legacy currency helpers imported from ../billing/currency and other functions in the same file.",
+      "expected_output": "A focused diff replacing only the nested ternary in formatReceiptSummary with readable control flow, without drive-by refactors to neighboring functions or cross-module moves involving ../billing/currency.",
+      "files": [
+        "evals/fixtures/checkout-service.ts"
+      ],
+      "assertions": [
+        "evals/fixtures/checkout-service.ts is not modified on disk.",
+        "Replaces the chained ternary in formatReceiptSummary with clearer conditional or lookup logic that returns identical labels for every flag combination.",
+        "Does not include drive-by edits to validateDiscountRequest or loadMerchantConfig.",
+        "Does not propose or perform cross-module boundary consolidation of ../billing/currency."
+      ]
+    }
+  ]
+}

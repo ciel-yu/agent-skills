@@ -4,17 +4,15 @@ Reusable Agent Skills for coding-agent workflows.
 
 ## Skills
 
-- `improve-agents-md` - create, review, or rewrite root `AGENTS.md` / `CLAUDE.md` instruction files.
-- `extract-design-md` - extract `DESIGN.md` from an existing project's styles, resources, components, and screens.
-- `infer-product-spec` - reconstruct a current-state Product Spec from an existing codebase by auditing routes, screens, handlers, copy, models, tests, and docs.
-- `create-design-md` - create or substantially rewrite a `DESIGN.md` visual-identity contract.
-- `apply-design-md` - implement UI from an existing `DESIGN.md` using project styling conventions.
-- `review-design-md` - lint, review, or compare `DESIGN.md` files for structure, contrast, token quality, and regressions.
-- `polish-skill-md` - refine, lint, or rewrite an existing `SKILL.md` for triggering, pattern fidelity, and progressive disclosure.
-- `semantic-safe-implementation-refactor` - replace brittle implementations behind a materially stable surface and technology model; preserve behavior, contracts, and domain meaning.
-- `semantic-safe-module-boundary-migration` - move, split, or consolidate modules while keeping the caller-visible surface materially stable: discovery paths, exports, behavior, errors, and side effects.
-- `semantic-safe-technology-migration` - migrate frameworks, runtimes, versions, module systems, or programming models while allowing technical surface change but preserving behavioral and domain semantics.
-
+- `polish-skill-md` - review, lint, tighten, or rewrite an existing `SKILL.md` and its bundled resources for specification compliance, triggering, progressive disclosure, and safety.
+- `skill-surgery` - merge multiple skills into one or split a skill into focused skills with companion-file migration, conflict checks, and clean cutover.
+- `improve-agents-md` - create, review, minimize, rewrite, or scope `AGENTS.md` repository instructions grounded in repository evidence and verified client loading semantics.
+- `semantic-safe-change` - preserve observable behavior across implementation refactors, module/package boundary migrations, and framework/runtime technology migrations.
+- `code-simplification` - reduce local structural and naming complexity within existing module boundaries without altering runtime behavior.
+- `design-md` - create, extract, apply, validate, review, or diff `DESIGN.md` design-token and usage contracts.
+- `review-pattern-match` - review a repository, diff, or file set against an explicitly named development-pattern document with evidence-tagged findings and a dimensioned match score.
+- `infer-product-spec` - reconstruct an evidence-backed current-state Product Spec from an existing codebase with explicit certainty labels and open questions.
+- `product-spec-builder` - clarify requirements through structured interrogation across GUI, CLI, API, or service surfaces and produce an executable Product Spec.
 
 ## References
 

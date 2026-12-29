@@ -7,21 +7,10 @@ description: 'Use when creating, reviewing, minimizing, rewriting, or splitting 
 
 Audit or rewrite `AGENTS.md` as a minimal, versioned set of repository-specific instructions. A no-change result—or recommending no file—is valid. Do not generate a generic repository handbook.
 
-## Use When
+## Scope
 
-Use when the user asks to:
-
-- create, review, reduce, rewrite, or split `AGENTS.md`
-- remove stale, duplicated, inferred, or task-specific instructions
-- choose root versus nested `AGENTS.md` scope
-- diagnose conflicts or loading-order problems
-- preserve critical repository constraints while cutting context cost
-
-Do **not** use for:
-
-- `CLAUDE.md`, `GEMINI.md`, or product-specific instruction formats
-- application code or general project documentation
-- skill manifests (`SKILL.md`)
+- Targets `AGENTS.md` (and `AGENTS.override.md` or cross-tool `@AGENTS.md` sharing): creation, pruning, root-versus-nested scoping, loader-precedence diagnosis, and evidence verification.
+- Exclude standalone `CLAUDE.md`-only or `GEMINI.md`-only authoring, general project docs, application code, and `SKILL.md` files.
 
 ## Modes
 

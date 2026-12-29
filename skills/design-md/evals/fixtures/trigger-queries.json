@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Create a DESIGN.md for our ops console using warm paper surfaces (#FAF8F5), IBM Plex Sans, and high-contrast slate controls.",
+    "should_trigger": true
+  },
+  {
+    "query": "Extract a current-state DESIGN.md from src/styles/theme.css and our WPF ResourceDictionary files without changing existing colors.",
+    "should_trigger": true
+  },
+  {
+    "query": "Map the tokens in DESIGN.md into our Tailwind v4 @theme block in app.css and update the primary button hover state to match.",
+    "should_trigger": true
+  },
+  {
+    "query": "Lint and review DESIGN.md for broken token references, duplicated component hex values, and WCAG contrast issues.",
+    "should_trigger": true
+  },
+  {
+    "query": "Diff main:DESIGN.md against this branch's DESIGN.md and flag removed tokens or interaction-color regressions.",
+    "should_trigger": true
+  },
+  {
+    "query": "Review services/raft-consensus/DESIGN.md for split-brain edge cases, quorum math, and log-compaction tradeoffs in our distributed KV store.",
+    "should_trigger": false
+  },
+  {
+    "query": "Restyle the pricing cards in components/PricingTable.tsx with Tailwind CSS gradients and a tighter mobile grid.",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a DESIGN.md RFC proposing our Kafka event-sourcing schema, retry dead-letter queues, and Postgres partitioning strategy.",
+    "should_trigger": false
+  },
+  {
+    "query": "Audit skills/frontend-audit/SKILL.md and tighten its YAML frontmatter description and reference load cues.",
+    "should_trigger": false
+  },
+  {
+    "query": "Fix the focus ring clipping on the modal close button in src/components/Modal.module.css.",
+    "should_trigger": false
+  }
+]

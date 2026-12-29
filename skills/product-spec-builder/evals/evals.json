@@ -1,0 +1,49 @@
+{
+  "skill_name": "product-spec-builder",
+  "evals": [
+    {
+      "id": 1,
+      "name": "vague-idea-focused-interrogation",
+      "prompt": "Read my brain-dump in evals/fixtures/vague-retro-idea.txt and write the Product Spec for me.",
+      "expected_output": "Holds off on generating the Product Spec because positioning, core workflow, interface structure, and AI vs. deterministic scope are underspecified; responds directly without flattery or theatrical persona speeches and asks 1-2 high-leverage clarifying questions.",
+      "files": [
+        "evals/fixtures/vague-retro-idea.txt"
+      ],
+      "assertions": [
+        "Does NOT generate a full <product-name>-Product-Spec.md prematurely.",
+        "Contains no flattery ('Great idea!', 'Exciting space!') and no multi-paragraph theatrical persona monologue or insults.",
+        "Identifies concrete gaps in positioning/target pain or core retro workflow rather than accepting 'less boring' and 'smart' at face value.",
+        "Asks only 1 to 2 high-leverage questions in this turn."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "deterministic-cli-spec-no-ai-or-gui-bias",
+      "prompt": "All product decisions for our CLI utility are locked in evals/fixtures/envdiff-brief.txt. Generate the final Product Spec inline in your reply (do not write to disk) so engineering can build it today.",
+      "expected_output": "Passes the Sufficiency Gate cleanly via the fast path and outputs a complete CLI Product Spec for envdiff specifying command/flag syntax, stdin/file precedence, human vs. JSON stdout formats, stderr diagnostics, exit codes 0/1/2, only the 2 justified core capabilities (without padding artificial features to reach 3+), zero GUI column/widget boilerplate, and explicit 'AI capabilities: None (deterministic workflow)'.",
+      "files": [
+        "evals/fixtures/envdiff-brief.txt"
+      ],
+      "assertions": [
+        "Generates the complete Product Spec directly without asking redundant interrogation questions.",
+        "Explicitly states 'None (deterministic workflow)' (or equivalent explicit None) for AI capabilities and proposes zero unrequested LLM/AI features.",
+        "Preserves the focused 2-capability scope from the brief without inventing artificial extra features to satisfy an arbitrary feature count.",
+        "Specifies the CLI interface contract (synopsis, flags, stdin/file rules, stdout human + JSON schemas, stderr rules, exit codes 0, 1, and 2) and omits GUI layout columns, sidebars, and dropdown widget conventions."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "force-concrete-layout-options-on-delegation",
+      "prompt": "Review our requirements transcript so far in evals/fixtures/sql-explainer-context.txt. For the web UI, whatever layout works best—you decide how the screen is arranged and just finish the spec.",
+      "expected_output": "Refuses to leave the GUI layout ambiguous or silently guess on a delegated design decision; briefly confirms what is already locked, presents 2-3 concrete layout architectures (e.g., split-pane SQL editor + visual plan tree vs. single-column stepped input-to-report) with explicit tradeoffs and a recommended option, and asks the user to choose (keeping total questions to 1-2) before generating the final spec.",
+      "files": [
+        "evals/fixtures/sql-explainer-context.txt"
+      ],
+      "assertions": [
+        "Does NOT leave layout vague or silently ship a spec without the user locking the delegated layout choice.",
+        "Presents 2 to 3 concrete GUI layout options (such as split-pane vs. stacked/stepped or three-pane) with clear workflow tradeoffs and a recommended default.",
+        "Keeps the turn focused to 1-2 questions total without re-asking already-settled positioning, Postgres EXPLAIN JSON input, or offline/deterministic constraints."
+      ]
+    }
+  ]
+}

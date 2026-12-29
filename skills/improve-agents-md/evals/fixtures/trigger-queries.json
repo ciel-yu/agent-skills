@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Audit our root AGENTS.md for Codex and delete anything the agent can already infer from package.json.",
+    "should_trigger": true
+  },
+  {
+    "query": "We use both Cursor and Codex in this monorepo. Should we put separate AGENTS.md files under packages/api and packages/web?",
+    "should_trigger": true
+  },
+  {
+    "query": "Create a minimal AGENTS.md for this repository covering only non-obvious build prerequisites and generated directories.",
+    "should_trigger": true
+  },
+  {
+    "query": "Developers added personal CLAUDE.local.md files and now Claude Code stopped following our root AGENTS.md. Fix our instruction setup.",
+    "should_trigger": true
+  },
+  {
+    "query": "Rewrite AGENTS.md to cut it under 80 lines while keeping all mandatory safety boundaries.",
+    "should_trigger": true
+  },
+  {
+    "query": "Write a standalone CLAUDE.md with custom slash commands and hooks for a Claude-only personal repo.",
+    "should_trigger": false
+  },
+  {
+    "query": "Polish skills/improve-agents-md/SKILL.md so its description stops false-triggering.",
+    "should_trigger": false
+  },
+  {
+    "query": "Update CONTRIBUTING.md and README.md with onboarding instructions for new engineers.",
+    "should_trigger": false
+  },
+  {
+    "query": "Review this pull request against docs/backend-patterns.md and score how well it matches.",
+    "should_trigger": false
+  },
+  {
+    "query": "Configure GEMINI.md and ~/.gemini/settings.json for my local Gemini CLI workflow.",
+    "should_trigger": false
+  }
+]

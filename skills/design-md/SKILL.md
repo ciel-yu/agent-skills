@@ -1,130 +1,107 @@
 ---
 name: design-md
-description: 'Use when the user asks to create, extract, apply, implement, lint, validate, review, or diff a DESIGN.md design contract. Handles YAML design tokens, markdown usage rules, current-state extraction from UI code, token mapping into CSS/Tailwind/theme systems, and contrast or regression checks. Do not use for DESIGN.md-independent UI edits, freeform visual redesigns, code review unrelated to design tokens, or skill-manifest polishing.'
+description: 'Create, extract, apply, and review DESIGN.md UI design-system contracts containing YAML design tokens and Markdown usage rules. Use when authoring a DESIGN.md from brand or product constraints, extracting current-state UI tokens from Web/XAML/native code, mapping DESIGN.md tokens into CSS variables or Tailwind/framework themes, or linting, diffing, and auditing DESIGN.md files for broken references and contrast regressions. Do not use for software architecture, system-design, or RFC DESIGN.md documents, UI or CSS edits unrelated to a DESIGN.md contract, freeform visual redesigns during extraction, or SKILL.md files.'
 ---
 
 # DESIGN.md Lifecycle
 
-Create, extract, apply, and review `DESIGN.md`: an agent-readable design contract with YAML tokens and markdown usage rules. This skill is a multi-mode Generator + Tool Wrapper + Reviewer with a gated mode-selection pipeline.
+Create, extract, apply, and review `DESIGN.md`: an agent-readable UI design contract pairing portable YAML design tokens with operational Markdown usage rules.
 
----
+## Scope
 
-## Use When
-
-Use when the user asks to:
-
-- create or update a `DESIGN.md`
-- turn product constraints, screenshots, notes, or brand rules into design tokens
-- extract current UI tokens from an existing app or component library
-- map `DESIGN.md` tokens into CSS variables, Tailwind theme values, or framework theme resources
-- build or restyle UI from `DESIGN.md`
-- validate, lint, review, compare, or diff `DESIGN.md`
-
-Do **not** use for:
-
-- UI or CSS changes that do not reference `DESIGN.md`
-- brand exploration or redesign when the user asks only for current-state extraction
-- generic accessibility, visual design, or frontend code review without a DESIGN.md contract
-- creating, polishing, or reviewing `SKILL.md` files
-
----
+- Covers UI design-system `DESIGN.md` files across token authoring, current-state code extraction, theme/UI implementation, and readiness or regression review.
+- Excludes software architecture, distributed-systems, or technical RFC documents named `DESIGN.md`. If a target file documents system architecture rather than UI tokens and visual usage rules, stop and report the scope mismatch instead of applying UI token checks.
+- Excludes `DESIGN.md`-independent UI styling, unrequested visual redesigns during extraction, and `SKILL.md` authoring or polishing.
 
 ## Operating Modes
 
-| Mode | Use when | Output |
+| Mode | Trigger condition | Output |
 |---|---|---|
-| `create` | User wants a new design contract from constraints, screenshots, notes, or brand rules. | Authored `DESIGN.md` with exact tokens and rationale. |
-| `extract` | Existing UI/code is the source of truth. | Current-state `DESIGN.md` with evidence and inferred rationale labeled. |
-| `apply` | User wants UI/code changed to follow an existing `DESIGN.md`. | Styling-system mapping plus UI/code edits. |
-| `review` | User wants validation, linting, comparison, or regression analysis. | Severity-ordered findings or an explicit no-findings result. |
+| `create` | Author a new design contract from product constraints, screenshots, notes, or brand rules. | `DESIGN.md` with exact YAML tokens, visual thesis, and usage prose. |
+| `extract` | Existing UI code, theme resources, or rendered surfaces are the source of truth. | Current-state `DESIGN.md` with `Observed` and `Inferred` rationale labeled. |
+| `apply` | Change UI or theme code to implement an existing `DESIGN.md`. | Styling-system token mapping plus verified UI edits. |
+| `review` | Validate, lint, audit, or diff `DESIGN.md` files without unrequested edits. | Severity-ordered findings (or explicit **No findings**) plus check status. |
 
-If the request spans modes, run them in dependency order: `create` or `extract` → `review` → `apply`. If the next mode is not uniquely determined from the request and repository evidence, ask one mode-selection question before editing.
-
----
+When a request spans multiple modes, execute in dependency order: `create` or `extract` → `review` → `apply`.
 
 ## Pipeline
 
-`intake → select mode ──[MODE GATE]──▶ load mode references → execute → verify → deliver`
+`intake → select mode ──[MODE GATE]──▶ load mode reference → execute → verify → deliver`
 
-**MODE GATE:** The agent must identify the next mode from explicit user intent or repository evidence. If no single next mode is justified, stop and ask. Do not create or edit `DESIGN.md` or UI files before the gate passes.
-
----
+- **MODE GATE:** Determine the active mode from explicit user intent and repository evidence before creating or editing `DESIGN.md` or UI files. When multiple modes are plausible (for example, `DESIGN.md` and CSS diverge without stating which is authoritative), stop and ask one concise mode-selection question before editing.
+- **Lightweight path:** For a narrow task—such as updating a single token value, wiring one new CSS variable, or running a quick `lint` or `diff` check—confirm the mode gate and run only the affected check instead of full multi-section authoring or full-app audit ceremony:
+  - verify sRGB hex syntax (`"#RRGGBB"`), dimension units, and `{path.to.token}` resolution on touched keys;
+  - keep interactive states as sibling component entries (`button-primary-hover`) without duplicating raw values;
+  - check WCAG AA contrast (`4.5:1` body text, `3:1` large text and UI controls) on changed foreground/background pairs;
+  - run `lint` or `diff` (or manual equivalent) on the touched contract only.
 
 ## Execution
 
-Load on demand:
+Load only the single reference file matching the active mode:
 
-1. **Create:** Load [authoring-workflow.md](./references/authoring-workflow.md) and [token-schema.md](./references/token-schema.md) when authoring a new `DESIGN.md` from constraints, screenshots, notes, or brand rules.
-2. **Extract:** Load [extraction-workflow.md](./references/extraction-workflow.md), [source-map.md](./references/source-map.md), and [normalization-rules.md](./references/normalization-rules.md) when deriving tokens from an existing app, theme, design system, or rendered UI.
-3. **Apply:** Load [implementation-workflow.md](./references/implementation-workflow.md) and [mapping-patterns.md](./references/mapping-patterns.md) when mapping tokens into CSS variables, Tailwind, component variants, or framework theme resources.
-4. **Review:** Load [review-workflow.md](./references/review-workflow.md) and [quality-rubric.md](./references/quality-rubric.md) when linting, validating, comparing, or auditing `DESIGN.md`.
+1. **Create:** [references/create.md](./references/create.md) — when authoring a new `DESIGN.md` or checking the canonical YAML token schema and allowed component properties.
+2. **Extract:** [references/extract.md](./references/extract.md) — when inventorying and normalizing tokens from Web CSS/Tailwind, WPF XAML, Avalonia AXAML, or native UI code.
+3. **Apply:** [references/apply.md](./references/apply.md) — when mapping `DESIGN.md` tokens into CSS custom properties, Tailwind v3/v4, component state variants, or theme providers.
+4. **Review:** [references/review.md](./references/review.md) — when running readiness checks, mapping lint diagnostics, auditing usage prose, or diffing `DESIGN.md` revisions.
 
-Use these commands when the `@google/design.md` CLI is available:
+### CLI Commands
+
+Use `@google/design.md` when available in the environment:
 
 ```bash
 npx @google/design.md lint DESIGN.md
 npx @google/design.md diff before.md after.md
 npx @google/design.md export --format css-tailwind DESIGN.md
+npx @google/design.md export --format json-tailwind DESIGN.md
 ```
 
-If the CLI is unavailable or the file path differs, run the equivalent manual checks and report the fallback.
-
----
+If the CLI is unavailable or the path differs, adjust paths or run the equivalent manual schema, reference, contrast, diff, and mapping checks defined in the active mode reference and report the manual fallback explicitly.
 
 ## Core Rules
 
-- **Token exactness.** Preserve exact colors, spacing, radii, font sizes, and token references. Do not approximate.
-- **Existing styling system.** Map into the project's current CSS, Tailwind, component, or framework theme surface. Do not add a parallel system.
-- **No extraction redesign.** In `extract`, document current state only. Mark inferred rationale as inferred.
-- **DESIGN.md as contract.** Treat the YAML tokens plus markdown usage rules as the single source of truth for design implementation.
-- **Operational prose.** Write rules that tell implementers where tokens apply and what to avoid; avoid generic phrases such as "modern" or "clean" unless grounded in exact choices.
-- **Canonical body order.** Prefer: Overview, Colors, Typography, Layout, Elevation & Depth, Shapes, Components, Do's and Don'ts.
-- **Contrast first.** Do not introduce token pairs that fail contrast when valid alternatives exist.
-
----
+- **Preserve exact values.** Keep exact sRGB hex colors, dimensions, typography values, and `{path.to.token}` references; never approximate.
+- **Map into the host styling system.** Target the project's existing CSS variables, Tailwind config/`@theme`, XAML dictionaries, or theme provider without creating a parallel theme layer.
+- **Never redesign during `extract`.** Document observed values faithfully, preserve clear project token names, and label inferred intent as `Inferred`.
+- **Treat `DESIGN.md` as single contract.** YAML frontmatter defines portable token values; Markdown prose defines role hierarchy, placement, and prohibited combinations.
+- **Write operational prose.** Specify which tokens govern actions, surfaces, typography roles, spacing density, and states; avoid generic filler such as `modern`, `clean`, or `intuitive`.
+- **Follow canonical section order.** Prefer `Overview`, `Colors`, `Typography`, `Layout`, `Elevation & Depth`, `Shapes`, `Components`, `Do's and Don'ts`; keep useful custom sections and never duplicate headings.
+- **Check contrast early.** Verify foreground/background pairings on surfaces and interactive states; flag or replace low-contrast combinations when valid tokens exist.
 
 ## Deliverables
 
 ### `create`
 
-- `DESIGN.md` with valid YAML front matter and markdown usage sections
-- token rationale and assumptions that affected values
-- validation command results or manual-check fallback
+- `DESIGN.md` with valid YAML frontmatter and canonical Markdown usage sections
+- brief rationale and explicit assumptions that shaped token choices
+- CLI `lint` output or manual check summary
 
 ### `extract`
 
-- current-state `DESIGN.md`
-- source summary with file paths or rendered surfaces used as evidence
-- inferred rationale clearly labeled as inferred
-- unresolved questions only when they change token choices
+- current-state `DESIGN.md` grounded in existing UI sources
+- source evidence list citing inspected stylesheets, theme files, or rendered views
+- `Observed` vs `Inferred` labels on rationale, plus open questions only when token values depend on them
 
 ### `apply`
 
-- changed files mapped back to `DESIGN.md` tokens
-- notes for any token that could not map cleanly into the existing styling system
-- UI verification summary, including responsive or interactive states touched
+- changed styling and component files mapped back to `DESIGN.md` token paths
+- notes for any token or asymmetric rule that cannot map 1:1 into the host system
+- UI verification summary covering rendered and interactive states when testable
 
 ### `review`
 
-- findings ordered by severity with file references
-- commands run and high-level results
-- suggested fixes, or an explicit no-findings result
-
----
+- severity-ordered findings citing token paths or Markdown sections with concrete remediations
+- CLI `lint` / `diff` summary or manual fallback status
+- explicit **No findings** when all must-pass and regression checks succeed
 
 ## Verification
 
-- [ ] The active mode is named and justified by user intent or repository evidence.
-- [ ] Required mode references were loaded before execution.
-- [ ] `DESIGN.md` has valid YAML front matter and markdown sections.
-- [ ] Token references resolve and component tokens use references instead of duplicated raw values.
-- [ ] Colors, typography, spacing, radii, and component tokens are exact, not approximate.
-- [ ] Contrast-sensitive foreground/background pairs were checked.
-- [ ] CLI validation/export/diff was run when available, or the fallback is reported.
-- [ ] `apply` changes were verified on the real UI surface when possible.
-
----
+- [ ] Target file is a UI `DESIGN.md` contract, and the active mode passed the Mode Gate before edits.
+- [ ] Only the active mode's reference file was needed (one reference read per mode).
+- [ ] YAML frontmatter parses, `{path.to.token}` references resolve, and component entries avoid raw value duplicates.
+- [ ] Foreground/background token pairs satisfy contrast expectations or are reported as findings.
+- [ ] CLI `lint` / `diff` / `export` ran when available, or the manual fallback is stated.
+- [ ] `review` edited zero files unless requested; `apply` verified real UI states when available.
 
 ## Final Standard
 
-A finished `DESIGN.md` gives agents and implementers exact reusable tokens, clear usage rules, and evidence-backed rationale without inventing design intent.
+Deliver exact reusable YAML tokens, operational Markdown usage rules, and evidence-backed rationale without inventing unrequested design intent or parallel theme layers.

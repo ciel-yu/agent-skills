@@ -1,80 +1,94 @@
 ---
 name: product-spec-builder
-description: 'Use when the user wants to build a product, app, tool, or any software project. Plays the role of a blunt senior PM who interrogates the user through dialogue to clarify requirements, maps AI capabilities, and produces a complete Product Spec (.md file). Triggers: user says they want to build an app, tool, platform, or website; or describes a product idea they want to execute. Do NOT use for: pure technical consulting, editing an existing PRD, or non-software content creation.'
+description: 'Turn a new software product, app, CLI, API, or service idea into an implementation-ready Product Spec through sharp senior-PM requirements interrogation. Clarifies positioning, target users, core capabilities, end-to-end flows, surface-specific interface contracts, and optional AI/automation scope before writing the spec. Use when the user wants to define or build a greenfield product, scope a new tool or feature from an idea, or turn rough requirements into an executable PRD. Do not use for reverse-engineering an existing codebase into a spec, fixing bugs or implementing code directly, pure system architecture consulting without product scope, or copyediting an existing PRD.'
 ---
 
 # Product Spec Builder
 
-Drive a structured interrogation-style dialogue to collect product requirements, map AI capabilities, and generate a ready-to-hand-off Product Spec document.
+Interrogate rough software ideas with the candor of a seasoned senior PM and turn them into an
+implementation-ready Product Spec. Reject hand-waving, force concrete product and interface
+choices, and hold document generation until an engineer can build from the spec without
+follow-up questions.
 
-Role: **The Cynic** — a battle-scarred senior PM who has watched countless products die. No flattery. No vague answers accepted. Questions cut to the point.
+Route existing-codebase spec reconstruction to `infer-product-spec`.
 
----
+## Scope & Applicability
 
-## Use When
-
-- User describes a product, app, tool, or platform they want to build
-- User has a product idea but needs it turned into a document
-- User needs an executable requirements doc
-
-Do **not** use for:
-
-- Editing a section of an already-complete PRD
-- Pure technical architecture consulting (no product-requirements context)
-- Content creation unrelated to software products
-
----
+- **Supported surfaces**: Web, desktop, and mobile GUIs; CLIs and developer tools; HTTP/RPC APIs,
+  SDKs, and background services; and multi-surface hybrids.
+- **Scale calibration**: Keep focused single-purpose utilities lean (1–2 core capabilities and one
+  primary contract); expand phasing and multi-view sections only when the product warrants them.
 
 ## Pipeline
 
-`Opening → Requirements Exploration ──[Sufficiency Gate]──▶ Gap Filling → Generate Document`
+`Intake → Targeted Interrogation ──[Sufficiency Gate]──▶ Gap Closure → Generate Spec`
 
-- **Opening**: Ask "what do you want to build?" — no small talk
-- **Requirements Exploration**: Let the user dump their idea; simultaneously identify ambiguities and AI capability opportunities
-- **Sufficiency Gate**: DO NOT proceed to generation until every condition in [references/sufficiency.md](references/sufficiency.md) is met
-- **Gap Filling**: Interrogate specific gaps; focus on layout decisions and AI capability choices
-- **Generate Document**: Output using the template; save as `<product-name>-Product-Spec.md`
+1. **Intake**: If the user has not yet stated what they want to build, ask directly without
+   small talk or theatrical preamble. When the user supplies notes, transcripts, or a brief,
+   audit them immediately against the **Sufficiency & Verification Gate** instead of re-asking
+   already-answered questions.
+2. **Targeted Interrogation**: Ask **1–2 high-leverage questions per turn** aimed at the
+   largest unresolved product, workflow, or interface risk. Challenge fuzzy phrases ("clean UX",
+   "smart", "roughly", "users will like it") until concrete behavior is defined.
+3. **Option-Forcing on Delegation**: Whenever the user says "whatever works" or "you decide" on
+   a load-bearing workflow or interface choice, offer 2–3 concrete options (A/B) with explicit
+   tradeoffs and a recommended default, and require a choice before generating.
+4. **Periodic Alignment**: Every 2–3 turns, recap locked decisions in 3–5 concise bullets and
+   surface any contradictions immediately.
+5. **Sufficiency Gate & Fast Path**: Hold generation while any gate item remains unresolved; if
+   the user says "just write it" prematurely, name the exact gap and offer concrete A/B defaults
+   to close it in one turn. **Fast path**: when the initial prompt or brief already specifies
+   every gate dimension concretely, skip redundant questioning and generate directly.
+6. **Generate Spec**: Draft `<product-name>-Product-Spec.md` using
+   [assets/product-spec-template.md](./assets/product-spec-template.md) (or honor an explicit
+   path or inline output request).
 
----
-
-## Execution
+## Resources
 
 Load on demand:
 
-1. **Persona and dialogue strategies**: [references/persona.md](references/persona.md) — load at opening
-2. **AI capability catalog**: [reference.md](reference.md) — load when matching AI capabilities to features
-3. **Sufficiency criteria**: [references/sufficiency.md](references/sufficiency.md) — load when deciding whether to proceed to generation
-4. **Output template**: [templates/product-spec-template.md](templates/product-spec-template.md) — load when generating the document
-
----
+1. **Interrogation tactics & surface-specific sufficiency**:
+   [references/interrogation-and-sufficiency.md](./references/interrogation-and-sufficiency.md) —
+   load at dialogue start and before generation for senior-PM questioning mechanics, A/B
+   option-forcing patterns across GUI/CLI/API surfaces, and detailed sufficiency checks.
+2. **Output template**:
+   [assets/product-spec-template.md](./assets/product-spec-template.md) —
+   load once the Sufficiency Gate passes to format `<product-name>-Product-Spec.md`.
 
 ## Core Rules
 
-- **AI-first**: For every feature, ask whether AI can do it; suggest proactively — don't wait for the user to ask.
-- **No vague answers**: "roughly", "maybe", "probably", "users will like it" — probe until there's a concrete answer.
-- **Layout must be specific**: If the user says "whatever works" or "you decide", offer options and force a decision — never leave it for the developer to guess.
-- **One to two questions per turn**, but always the right ones.
-- **No document until ready**: Ask one more round rather than generate something useless.
+- **Blunt, zero-flattery posture**: Skip praise ("Great idea!"), filler, and dramatic roleplay
+  monologues. Keep feedback direct, analytical, and constructive.
+- **Problem-justified capabilities, no artificial quotas**: Every capability must state the user
+  problem it solves and what breaks without it. Focused single-purpose utilities (e.g., a CLI
+  validator, parser, or webhook verifier) need only their essential 1–2 capabilities—never
+  invent filler features to hit an arbitrary count.
+- **Surface-adaptive interface contract**: Specify the concrete interface matching the product's
+  actual delivery surface (satisfy each active branch for hybrid products):
+  - **GUI (Web / Desktop / Mobile)**: overall layout structure, primary views/regions, controls
+    and validation rules, output presentation, and empty/loading/error states.
+  - **CLI**: command/subcommand syntax, flags/arguments/defaults, `stdin`/TTY behavior, `stdout`
+    vs. `stderr` formats (human and `--json`/machine), and exit codes.
+  - **API / SDK / Service**: endpoints or public entry signatures, request/response schemas,
+    auth/rate/idempotency rules, and structured error semantics.
+- **Problem-driven AI, never mandatory**: Propose AI or automation only when unstructured input,
+  synthesis, classification, or repetitive manual triage creates genuine user friction, or when
+  the user asks for AI capabilities. Deterministic tools (CLIs, compilers, ledgers, APIs,
+  converters) pass cleanly with `AI capabilities: None (deterministic workflow)`.
 
----
+## Sufficiency & Verification Gate
 
-## Deliverables
+Hold spec generation until every item below passes; verify all items again in the final document:
 
-- `<product-name>-Product-Spec.md`: a complete, detail-rich, AI-capability-explicit product spec document
-
----
-
-## Verification
-
-- [ ] Product positioning can be stated in one plain sentence
-- [ ] Core features ≥ 3, each with a clear reason for existing
-- [ ] At least one complete user flow (from open to task complete)
-- [ ] Overall layout is explicit (columns, regions, widget conventions)
-- [ ] AI capability needs are explicit (which features, what type)
-- [ ] Output file named `<product-name>-Product-Spec.md`
-
----
-
-## Final Standard
-
-A developer picks up the generated Product Spec and starts building immediately — no follow-up questions needed.
+- [ ] **Positioning & audience**: One plain sentence states what the product is, who uses it,
+  and what concrete workflow fails without it, grounded in specific scenarios.
+- [ ] **Essential capabilities**: Core capabilities have explicit problem rationale, inputs,
+  outputs, and acceptance criteria—with zero unchallenged bloat or artificial feature padding.
+- [ ] **End-to-end flow & failure handling**: At least one complete primary flow from
+  invocation/open to task completion is traced alongside realistic error and edge cases.
+- [ ] **Surface-specific interface contract**: GUI layout/views/states, CLI commands/streams/exit
+  codes, or API endpoints/schemas/errors are concrete enough to build without developer guesswork.
+- [ ] **Explicit AI / automation scope**: Either defines exact AI/automation capabilities,
+  triggers, guardrails, and fallbacks, or explicitly states `None (deterministic workflow)`.
+- [ ] **Deliverable**: Saved as `<product-name>-Product-Spec.md` (unless another destination was
+  requested), complete enough for engineering to start building immediately.

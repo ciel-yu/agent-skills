@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Merge skills/api-pagination and skills/api-filtering into a single api-query-design skill and consolidate their reference files.",
+    "should_trigger": true
+  },
+  {
+    "query": "skills/db-ops covers schema DDL migrations, EXPLAIN query tuning, and backup restore runbooks across 470 lines. Evaluate whether to split it into separate skills and propose a plan.",
+    "should_trigger": true
+  },
+  {
+    "query": "Combine our overlapping incident-triage and postmortem-review skills so the skill catalog stops advertising duplicate incident workflows.",
+    "should_trigger": true
+  },
+  {
+    "query": "Decompose skills/cloud-platform into focused skills if the Terraform provisioning and Kubernetes pod debugging workflows are truly independent.",
+    "should_trigger": true
+  },
+  {
+    "query": "The merge plan for boundary-migration and tech-migration into code-migration is approved—execute the cutover and run description conflict checks.",
+    "should_trigger": true
+  },
+  {
+    "query": "Tighten skills/csv-summary/SKILL.md to remove generic filler and check its frontmatter against the Agent Skills specification.",
+    "should_trigger": false
+  },
+  {
+    "query": "Create a brand-new Agent Skill from scratch for diagnosing flaky Playwright browser tests.",
+    "should_trigger": false
+  },
+  {
+    "query": "Split src/billing/invoice-service.ts into separate calculation and persistence TypeScript modules without breaking callers.",
+    "should_trigger": false
+  },
+  {
+    "query": "Review and split our root AGENTS.md into package-scoped AGENTS.md files across the monorepo.",
+    "should_trigger": false
+  },
+  {
+    "query": "Flatten the deeply nested conditionals in scripts/validate_payload.py so the validation logic is easier to read.",
+    "should_trigger": false
+  }
+]

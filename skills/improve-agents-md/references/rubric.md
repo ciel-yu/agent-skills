@@ -58,20 +58,9 @@ Return, in order:
 
 A no-file or no-change recommendation is a complete result.
 
-## Rewrite checks
+## Rewrite verification
 
-- [ ] Only authorized `AGENTS.md` files changed.
-- [ ] Every retained or added line has evidence.
-- [ ] Every line passes the behavior, scope, and durability tests.
-- [ ] Root contains only repository-wide guidance.
-- [ ] Nested files load in the intended client workflow.
-- [ ] Parent and child guidance is additive or explicitly overriding, never duplicated accidentally.
-- [ ] The canonical command and its non-obvious prerequisites remain visible.
-- [ ] Expensive or destructive operations retain actionable warnings and safe alternatives.
-- [ ] Generic overview, standard advice, copied docs, and work status are absent.
-- [ ] Hard requirements are enforced elsewhere or the missing control is reported.
-- [ ] Links identify when optional material should be opened.
-- [ ] The result is no longer than its demonstrated value requires.
+Apply the `## Verification` checklist in [SKILL.md](../SKILL.md) before delivering edited files.
 
 ## Anti-churn rules
 

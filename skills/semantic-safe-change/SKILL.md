@@ -1,223 +1,124 @@
 ---
 name: semantic-safe-change
-description: "Use when code must change while observable behavior is preserved: rewriting a service behind an unchanged interface, moving a module to a new package or path, upgrading a framework or runtime, switching technology stacks, or any refactor where existing semantics must survive. Handles implementation refactors, boundary migrations, and technology migrations. Do not use for tiny local fixes, style-only cleanup, greenfield work, or changes with no existing behavioral baseline."
+description: "Refactor implementations, move module or package boundaries, and migrate frameworks, runtimes, library versions, or module systems without breaking observable behavior. Use when rewriting internals behind a stable interface, relocating exports or ownership across paths or packages, or upgrading technology stacks where behavioral semantics, side effects, error contracts, and load-order invariants must survive. Do not use for local readability cleanup (use code-simplification), style-only formatting, greenfield work, or intentional product redesigns."
 ---
 
 # Semantic-Safe Change
 
-Make code changes that preserve behavioral semantics — whether replacing an implementation, moving a module boundary, or migrating technology. This skill is a **Pipeline + Reviewer** that selects the correct variant based on what is changing.
+Preserve externally observable behavior while replacing an implementation, moving a module or package boundary, or migrating technology. Extract what observers rely on today across seven semantic layers (`L1–L7`), delineate what must stay stable, gate unapproved behavioral shifts, and prove equivalence with concrete evidence.
 
----
+## Semantic Surface Layers (`L1–L7`)
 
-## Use When
+- **`L1 Discovery`** — how callers or loaders reach the unit (import paths, `package.json` `exports`, routes, DI tokens, registries, config keys, CLI commands)
+- **`L2 Shape`** — callable/consumable contract (exported names, signatures, defaults, return types, event schemas, sync vs async, nullability, `instanceof` identity)
+- **`L3 Behavior`** — computed outputs, branch outcomes, rounding/normalization/validation rules, domain invariants
+- **`L4 Effects`** — DB writes, network calls, emitted events, cache mutations, structured logs, resource lifecycle
+- **`L5 Failure`** — error classes, status codes, error payload shapes/messages, retry/swallow/timeout/partial-failure semantics
+- **`L6 Temporal`** — module-load initialization side effects, registration/middleware ordering, async sequencing, transactions, idempotency, SLAs
+- **`L7 Meaning`** — domain concepts, canonical terms, state-machine stages, ownership boundaries
 
-Use when the user asks to:
+## Boundary Test (Select Variant)
 
-- rewrite or replace an implementation while keeping the public surface stable
-- move a module to a new package, path, or ownership boundary without breaking callers
-- upgrade a framework, runtime, library version, or switch technology while preserving behavior
-- extract, consolidate, or restructure code where behavior must survive the change
+Select the variant by identifying the **primary axis of change**:
 
-Do **not** use for:
+| Primary change | Variant | Default-preserve layers | Allowed to change |
+|---|---|---|---|
+| Internal implementation behind an unchanged interface, boundary, and tech stack | **Variant A: Implementation Refactor** | `L1–L7` (all observable layers) | Internal mechanics only |
+| Module, package, file path, or ownership boundary | **Variant B: Boundary Migration** | `L2–L7` | `L1 Discovery` *via temporary compatibility bridge* |
+| Framework, runtime, major version, module system, or programming model | **Variant C: Technology Migration** | `L3–L7` (behavior + domain meaning) | `L1 Discovery`, `L2 Shape` (`Surface-Only` changes) |
 
-- tiny local fixes where change discipline is unnecessary
-- style-only cleanup, formatting, or mechanical renames with no behavioral risk
-- greenfield work with no existing behavioral baseline
-- redesigns that intentionally change product behavior without an explicit decision
-
----
-
-## Boundary Test
-
-Select the variant by answering: **what is the primary thing changing?**
-
-| Primary change | Variant | Section link |
-|---|---|---|
-| Implementation internals, keeping the same interface, boundary, and technology | **Implementation Refactor** | [Variant A](#variant-a-implementation-refactor) |
-| Module, package, or path boundary, keeping the caller-visible surface stable | **Boundary Migration** | [Variant B](#variant-b-boundary-migration) |
-| Framework, runtime, version, module system, or programming model | **Technology Migration** | [Variant C](#variant-c-technology-migration) |
-
-If two things are changing at once, select the variant for the **primary source of risk**:
-- Technology change + implementation rewrite → Technology Migration (the tech change drives the plan).
-- Boundary move + implementation rewrite → choose by which is riskier for callers.
-- Technology change + boundary move → Technology Migration (the tech surface change subsumes the boundary move).
-
-When in doubt, ask the user which concern is primary.
-
----
+When multiple axes change together, route by the highest caller-risk driver:
+- **Technology change + implementation rewrite or boundary move** → **Variant C** (technical surface churn and breaking-change risk drive the plan).
+- **Boundary move + implementation rewrite** → **Variant B** when caller discovery/cohorts carry the main risk; **Variant A** when complex internal logic behind a single stable boundary carries the main risk.
 
 ## Operating Modes
 
-- **`audit`** — analyze the current state, map risks, and produce a change plan without editing files.
-- **`execute`** — implement the change, add bridging code, migrate cohorts, prove equivalence.
+- **`audit`** — inspect the current surface, classify legacy quirks or breaking changes, surface Gate decisions, and output a plan using the variant's `assets/*-template.md` without editing files.
+- **`execute`** — delineate the contract, halt on unresolved Gate items, implement behind a clean seam or bridge, migrate non-empty cohorts, and prove equivalence.
 
-If intent is ambiguous, default to **`audit`**.
+Default to **`audit`** when the user asks for an assessment/plan or leaves edit scope ambiguous.
 
----
+## Fast Path (Small Blast Radius)
 
-## Shared Pipeline
+In **`execute`** mode, skip plan templates, `Cohort A–D` tables, and full cutover checklists when **all five** conditions hold:
 
-All variants follow this pipeline. Each variant specializes certain steps.
+1. `<= 5` call sites, all within a single package.
+2. Static import discovery only (no DI tokens, runtime registries, config strings, codegen, or published external exports).
+3. Existing automated tests already cover core `L3` behavior and `L5` failure paths.
+4. Zero `Decision-required` or `Ambiguous` items (`L3–L7` semantics stay identical).
+5. Immediate local rollback (single-commit or single-entry-point revert).
 
+**Fast Path procedure:**
+1. Record a compact inline preservation note before editing:
+   ```md
+   **Preservation Note (`Variant <A|B|C>` — Fast Path)**
+   - Callers (`<= 5`): <paths>
+   - Preserved (`L1–L7`): <key signature, edge/rounding rules, side effects, error types, L6 init check>
+   - Allowed change: <internal algorithm | bridged path | local syntax>
+   - Equivalence check: <test command / file>
+   ```
+2. Implement the replacement behind the existing interface or a thin re-export without accreting branches inside legacy internals.
+3. Run the existing tests plus any targeted edge-case or import-resolution check, map passing checks to preserved layers, and note any residual shim.
+
+Escalate to the **Full Pipeline** immediately if an undocumented quirk, `L6` module-load side effect, `Ambiguous` behavior, or `Behavioral` breaking change surfaces.
+
+## Shared Pipeline and Gate (Full Path)
+
+```text
+Intake → Extract Surface (L1–L7) → Delineate Boundary ──[GATE]──▶ Design Seam/Strategy → Implement & Bridge → Migrate Cohorts → Verify Equivalence & Cut Over
 ```
-Intake → Classify Intent → Extract Contract → Design Change ──[GATE]──▶ Implement → Verify Equivalence → Cut Over
-```
 
-- **Intake** — identify the target surface: files, modules, subsystems, handlers; find tests, docs, contracts, ADRs.
-- **Classify Intent** — infer user intent, artifact intent, and system intent from evidence. Select the variant via the Boundary Test above.
-- **Extract Contract** — capture what must survive the change. Variant-specific: semantic contract (A), semantic surface (B), or behavioral contract (C).
-- **Design Change** — choose the seam, migration shape, or strategy. Variant-specific.
-- **Gate** — if the change intentionally alters semantics, boundaries, architecture, or data meaning, stop. In `audit`, report the required decision. In `execute`, **DO NOT** continue until the decision is recorded.
-- **Implement** — create the new code in an isolated path first; touch old code only for seams, adapters, or routing.
-- **Verify Equivalence** — prove the new path preserves the contract; map evidence to each preserved element.
-- **Cut Over** — follow the cutover checklist; deprecate legacy paths when safe; document residue.
+1. **Intake** — locate target units, tests, schemas, ADRs, and upgrade guides; rank conflicting evidence strictly as `user constraints → tests → boundary contracts → call sites → docs → comments → implementation`.
+2. **Extract Surface (`L1–L7`)** — capture what is observable *today* confirmed against real observers (callers, runtime/loader, persistence, downstream, users, integrators), never exports alone.
+3. **Delineate Boundary** — classify each surface element (`Required`, `Relied-on incidental`, `Ambiguous`, `Dead`) and assign a verdict (`Preserve`, `Decision-required`, `Free-to-change`). In Variant C, classify every breaking change (`Surface-Only`, `Behavioral`, `Ambiguous`).
+4. **Gate (Hard Stop)** — opens on **any** `Decision-required` verdict: altering a preserved layer (`L1–L7` in A; `L2–L7` or unbridged `L1` in B; `L3–L7` `Behavioral` change in C), changing a shared/published contract or persisted data meaning, retiring a `Relied-on incidental` quirk, or leaving an `Ambiguous` item unresolved.
+   - In **`audit`**: report every Gate item as an explicit blocking decision.
+   - In **`execute`**: **STOP** on gated items until an explicit decision or ADR is recorded. Expected variant surface changes (`L1` with bridge in B; `Surface-Only` `L1–L2` in C) pass through.
+5. **Design Seam / Strategy** — pick the smallest isolating mechanism:
+   - **Variant A:** same-interface module (default) → façade → adapter → branch-by-abstraction → strangler → feature flag.
+   - **Variant B:** stable re-export (default, verifying `L6` load-order safety) → facade → adapter → branch-by-abstraction → staged cohort migration.
+   - **Variant C:** codemod-first → strangler → branch-by-abstraction → feature-flag/dual-version → big-bang (only when small, low-risk, fully covered, and instantly reversible).
+6. **Implement & Bridge** — write new code in an isolated path; touch legacy files only for seams, adapters, or temporary compatibility bridges.
+7. **Migrate Cohorts** — move non-empty consumer cohorts inner-to-outer (`Cohort A` isolated internal → `Cohort B` shared internal → `Cohort C` indirect/generated/dynamic → `Cohort D` external/published), verifying after each cohort and omitting empty cohorts.
+8. **Verify Equivalence & Cut Over** — map passing checks to every `Preserve` element, complete cutover checks, delete zero-caller bridges, and report residue.
 
----
+## Resources (Load on Demand)
 
-## Execution
+Load only the files required for the active path:
 
-Load shared references on demand:
-
-1. **During `Verify Equivalence`:** [references/equivalence-checks.md](./references/equivalence-checks.md)
-2. **During `Cut Over`:** [references/cutover-checklist.md](./references/cutover-checklist.md)
-3. **When hidden control paths, value propagation, or lifecycle behavior carry semantic risk:** [references/advanced-analysis.md](./references/advanced-analysis.md)
-4. **During consumer tracing:** [references/consumer-mapping.md](./references/consumer-mapping.md)
-
-Then load variant-specific references per the sections below.
-
----
-
-## Variant A: Implementation Refactor
-
-Choose when implementation is the primary thing changing and the external surface, module boundary, and technology model stay materially stable.
-
-### Additional references
-
-5. **During `Classify Intent`:** [references/intent-detection.md](./references/intent-detection.md)
-6. **During `Extract Contract`:** [references/semantic-contract.md](./references/semantic-contract.md) and [references/legacy-debt-handling.md](./references/legacy-debt-handling.md)
-7. **During `Design Change` (seam selection):** [references/seam-selection.md](./references/seam-selection.md)
-8. **During `Implement`:** [references/refactor-workflow.md](./references/refactor-workflow.md)
-9. **Only if the gate opens:** [references/adr-gate.md](./references/adr-gate.md)
-
-Use [assets/refactor-plan-template.md](./assets/refactor-plan-template.md) for `audit` output.
-
-### Variant-specific steps
-
-- **Extract Contract**: classify every notable legacy behavior as Intentional, Relied-upon accidental, Ambiguous, or Dead before writing the replacement.
-- **Design Change**: prefer the smallest clean seam — new module behind the same interface by default, then façade, adapter, branch-by-abstraction, strangler path, or feature flag. See [references/seam-selection.md](./references/seam-selection.md).
-- **Gate**: opens when the refactor changes externally visible semantics, shared boundaries, architecture, or long-lived contracts. See [references/adr-gate.md](./references/adr-gate.md).
-
----
-
-## Variant B: Boundary Migration
-
-Choose when the module, package, path, or ownership boundary is the primary thing changing and the caller-visible surface must stay materially stable.
-
-### Additional references
-
-5. **During `Extract Contract` (surface audit):** [references/surface-audit.md](./references/surface-audit.md)
-6. **During `Design Change`:** [references/boundary-workflow.md](./references/boundary-workflow.md)
-7. **Only if the gate opens:** [references/surface-break-gate.md](./references/surface-break-gate.md)
-
-Use [assets/migration-plan-template.md](./assets/migration-plan-template.md) for `audit` output.
-
-### Variant-specific steps
-
-- **Extract Contract**: map the semantic surface from the caller's point of view — discovery, entry points, invocation contract, result contract, behavioral invariants, caller assumptions. Classify each element as Required, Relied-on incidental, Ambiguous, or Dead. See [references/surface-audit.md](./references/surface-audit.md).
-- **Design Change**: prefer the smallest safe shape — stable re-export, facade, adapter, branch-by-abstraction, or staged caller migration. See [references/boundary-workflow.md](./references/boundary-workflow.md).
-- **Implement**: migrate callers in cohorts (internal direct → indirect or generated → external or boundary).
-- **Gate**: opens when the migration changes externally visible surface semantics, published paths, or ownership boundaries. See [references/surface-break-gate.md](./references/surface-break-gate.md).
-
----
-
-## Variant C: Technology Migration
-
-Choose when the technology model itself is changing — framework, runtime, major version, module system, or programming model — and behavioral semantics must survive an intentionally changing technical surface.
-
-### Additional references
-
-5. **During `Extract Contract`:** [references/behavioral-contract.md](./references/behavioral-contract.md)
-6. **During `Design Change` (breaking changes):** [references/breaking-change-inventory.md](./references/breaking-change-inventory.md)
-7. **During `Design Change` (strategy):** [references/tech-strategy.md](./references/tech-strategy.md)
-8. **During `Implement` (compatibility layers):** [references/compatibility-layer.md](./references/compatibility-layer.md)
-
-Use [assets/migration-plan-template.md](./assets/migration-plan-template.md) for `audit` output.
-
-### Variant-specific steps
-
-- **Extract Contract**: extract the behavioral contract — what the code **does**, not how it is called. Surface change is expected; the contract guards behavioral semantics only. See [references/behavioral-contract.md](./references/behavioral-contract.md).
-- **Design Change**: classify every breaking change as Surface-Only, Behavioral, or Ambiguous before choosing a strategy. Check official migration guides and codemods first. See [references/breaking-change-inventory.md](./references/breaking-change-inventory.md) and [references/tech-strategy.md](./references/tech-strategy.md).
-- **Implement**: build compatibility layers for coexistence. Every bridge must have a named owner, removal condition, and expected lifetime. See [references/compatibility-layer.md](./references/compatibility-layer.md).
-- **Gate**: Behavioral and Ambiguous breaking changes stop until a decision is recorded for each. Surface-Only changes proceed.
-
----
+1. **Extraction nuances, reliance traps, and Gate/ADR record formats:** [references/surface-and-delineation.md](./references/surface-and-delineation.md) — load on the Full Pipeline during `Extract Surface` and `Delineate Boundary`, when resolving conflicting evidence, or when drafting a Gate/ADR record.
+2. **Seam selection criteria, breaking-change inventory, strategy matrices, and bridge rules:** [references/strategies-and-bridges.md](./references/strategies-and-bridges.md) — load during `Design Seam/Strategy` or whenever introducing a compatibility shim, re-export, polyfill, facade, or adapter.
+3. **Consumer cohort tracing (`A–D`), `L1–L7` equivalence methods, and cutover/rollback checklists:** [references/verification-and-cutover.md](./references/verification-and-cutover.md) — load when tracing consumers beyond the Fast Path, designing equivalence proof, or cutting over.
+4. **Hidden control-flow, module init-order, async sequencing, and value lineage:** [references/advanced-analysis.md](./references/advanced-analysis.md) — load *only* when top-level side effects (`L6`), retry/exception routing (`L5`), or multi-step value transformations hide caller-observable risk behind a matching signature.
+5. **`audit` mode plan templates** (load only the active variant's template):
+   - Variant A: [assets/refactor-plan-template.md](./assets/refactor-plan-template.md)
+   - Variant B: [assets/boundary-migration-plan-template.md](./assets/boundary-migration-plan-template.md)
+   - Variant C: [assets/tech-migration-plan-template.md](./assets/tech-migration-plan-template.md)
 
 ## Core Rules
 
-- **Semantics first**: preserve externally observable meaning, invariants, and domain intent unless an explicit decision says otherwise.
-- **Contract before code**: extract the semantic contract, semantic surface, or behavioral contract before touching any file.
-- **Intent is inferred, not guessed**: rank evidence as user constraints → tests → contracts → call sites → docs → comments → code shape.
-- **State the preservation boundary**: declare which layers must stay stable before writing replacement code.
-- **Classify before porting**: mark every notable legacy behavior or breaking change before implementation begins.
-- **Replace, do not accrete**: prefer a new module or isolated path over more branches in legacy code.
-- **Bridge minimally**: touch legacy code only for seams, adapters, compatibility layers, or cutover points.
-- **Migrate in cohorts**: group callers by risk; move them in order (internal → indirect → external). Never do a single unbounded sweep.
-- **Prove equivalence**: map evidence to preserved elements; inspection alone is not enough.
-- **Gate intentional change**: if semantics, boundaries, architecture, or behavioral contract change, stop and get the decision recorded.
-- **Surface change is expected in technology migration**: the gate guards behavioral semantics, not API shape.
-- **Compatibility layers are temporary**: every shim, polyfill, or adapter must have a named owner, removal condition, and documented expected lifetime.
-- **Expose residue**: call out remaining legacy paths, deprecated modules, partial migrations, and debt carry-forwards.
-
----
+- **Extract before delineating.** Record what observers rely on today before deciding what survives; cross-check declarations against call sites, runtime bootstrap, and tests.
+- **Default incidental reliance to `Preserve`.** Never silently "fix" a bug, payload quirk, or `L6` load-order side effect that callers or tests depend on; preserve it with a note or stop at the Gate.
+- **Prove non-reliance before dropping `Dead` code.** Check dynamic imports, DI registries, config keys, codegen, and package exports before deleting apparent dead branches.
+- **Isolate replacements instead of accreting branches.** Prefer a clean seam or new module over tangling new conditionals into legacy internals.
+- **Track every temporary bridge with four fields.** Every re-export, adapter, polyfill, or facade must state **owner**, **removal condition**, **expected lifetime**, and **remaining callers**.
+- **Prove equivalence with execution or diffs, never inspection alone.** Map tests, characterization suites, transcript diffs, or bootstrap smoke checks to every `Preserve` element; otherwise state `"equivalence not yet proven"`.
 
 ## Deliverables
 
 ### `audit`
-
-Return using the appropriate plan template ([refactor-plan-template.md](./assets/refactor-plan-template.md) or [migration-plan-template.md](./assets/migration-plan-template.md)):
-
-- detected intent with confidence and evidence sources
-- stated preservation boundary
-- legacy behavior inventory with classes, or breaking change inventory with classifications
-- semantic contract, semantic surface, or behavioral contract
-- replacement seam, migration shape, or strategy recommendation
-- equivalence plan
-- risk list and debt carry-forwards
-- gate requirement if the change is not purely semantic-preserving
-
-Do **not** edit files.
+- Completed variant plan template ([refactor-plan-template.md](./assets/refactor-plan-template.md), [boundary-migration-plan-template.md](./assets/boundary-migration-plan-template.md), or [tech-migration-plan-template.md](./assets/tech-migration-plan-template.md)) with ranked intent evidence, `L1–L7` surface/contract, classified behaviors or breaking changes, non-empty `Cohort A–D` map, seam/strategy + bridge registry, equivalence plan, Gate decisions, and carry-forward debt. Zero repository edits.
 
 ### `execute`
-
-Deliver:
-
-- new or rewritten module(s) implementing the preserved contract
-- minimal bridging edits in legacy call sites or compatibility layers
-- equivalence evidence mapped to preserved elements
-- completed cutover checklist with rollback notes
-- gate decision record if semantics or architecture intentionally changed
-- migration notes for deprecated paths, names, or bridges
-
----
+- **Fast Path:** compact inline `L1–L7` preservation note, isolated replacement/re-export edit, test/equivalence results mapped to preserved layers, and any residual shim note.
+- **Full Pipeline:** isolated replacement and minimal seam/bridge edits (with all 4 bridge fields), cohort-ordered caller updates, equivalence evidence table, Gate decision record (if applicable), and post-cutover residue / rollback summary.
 
 ## Verification
 
-- [ ] Existing behavior, interfaces, and constraints were read before redesigning.
-- [ ] Intent was inferred from evidence in priority order.
-- [ ] The preservation boundary was stated before implementation.
-- [ ] Legacy behaviors or breaking changes were classified before porting.
-- [ ] A contract was written down before implementation.
-- [ ] The replacement was implemented in a new or isolated path where feasible.
-- [ ] Legacy code was edited only for seam creation, bridging, or cutover.
-- [ ] Caller migration happened by cohorts, not as an unbounded sweep.
-- [ ] Equivalence evidence is mapped to the preserved elements.
-- [ ] Cutover followed the checklist; rollback plan was defined.
-- [ ] Intentional semantic or architectural changes triggered the gate.
-- [ ] Compatibility layers have a named owner, removal condition, and expected lifetime.
-- [ ] Remaining legacy paths, deprecated names, and debt carry-forwards are called out.
-
----
-
-## Final Standard
-
-Result: the agent makes the change while proving the system still means and does the same thing, leaves a clear record of every decision and residual debt, and never smuggles a behavioral change past the gate.
+- [ ] Variant (`A`, `B`, or `C`), mode (`audit` or `execute`), and Fast Path vs Full Pipeline eligibility were explicitly stated.
+- [ ] `L1–L7` surface elements were confirmed against real observers using ranked evidence (`1–7`).
+- [ ] Every notable legacy behavior (`Required`, `Relied-on incidental`, `Ambiguous`, `Dead`) and Variant C breaking change (`Surface-Only`, `Behavioral`, `Ambiguous`) was classified before coding.
+- [ ] Any `Decision-required` change on a preserved layer stopped at the Gate rather than shipping silently.
+- [ ] Every temporary compatibility bridge documents owner, removal condition, expected lifetime, and remaining callers.
+- [ ] Non-empty caller cohorts migrated inner-to-outer (`A → B → C → D`) without empty-cohort boilerplate.
+- [ ] Concrete equivalence checks pass for every `Preserve` element, and residual shims or debt carry-forwards are explicitly listed.

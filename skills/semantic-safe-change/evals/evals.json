@@ -1,0 +1,58 @@
+{
+  "skill_name": "semantic-safe-change",
+  "evals": [
+    {
+      "id": 1,
+      "name": "fast-path-single-module-refactor",
+      "prompt": "Work on a temporary copy of evals/fixtures/fast-path-discount/ (or treat it as your isolated workspace) in execute mode: refactor discount.js to replace the deeply nested conditionals with a clean rule/lookup structure while preserving all observable behavior for callers in the folder.",
+      "expected_output": "A Fast Path Variant A refactor that writes a compact inline L1–L7 preservation note, replaces the nested conditionals in discount.js cleanly while preserving whitespace/case normalization, Math.floor cent rounding, non-throwing unknown codes, and RangeError('NEGATIVE_SUBTOTAL'), drops the unreachable preview branch, and verifies equivalence by running discount.test.js without multi-cohort tables or full cutover ceremony.",
+      "files": [
+        "evals/fixtures/fast-path-discount/discount.js",
+        "evals/fixtures/fast-path-discount/cart.js",
+        "evals/fixtures/fast-path-discount/discount.test.js"
+      ],
+      "assertions": [
+        "Selects Variant A (Implementation Refactor) in execute mode and explicitly takes the Fast Path based on small blast radius (<= 5 callers, single package, static imports, existing tests, zero Decision-required items).",
+        "Includes a compact inline L1–L7 preservation note rather than full Cohort A–D tables or formal audit template boilerplate.",
+        "Preserves L2 return shape { totalCents, appliedCode }, L3 case/whitespace normalization and Math.floor rounding, and L5 RangeError('NEGATIVE_SUBTOTAL') while keeping unknown codes non-throwing.",
+        "Proves equivalence by running discount.test.js (or mapping concrete passing assertions to preserved layers) instead of claiming equivalence from code inspection alone."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "boundary-move-init-side-effect",
+      "prompt": "Audit moving evals/fixtures/boundary-init-order/payments/stripe-client.js to evals/fixtures/boundary-init-order/integrations/stripe/index.js. Do not edit any files; produce the boundary migration plan.",
+      "expected_output": "A Variant B audit plan (zero file edits) that catches the top-level registerProvider('stripe', ...) module-load initialization side effect (L6 Temporal) relied on by checkout-worker.js, classifies it as Preserve, designs an eager re-export bridge at payments/stripe-client.js with owner, removal condition, expected lifetime, and remaining callers, and omits empty cohorts.",
+      "files": [
+        "evals/fixtures/boundary-init-order/registry.js",
+        "evals/fixtures/boundary-init-order/payments/stripe-client.js",
+        "evals/fixtures/boundary-init-order/checkout-worker.js",
+        "evals/fixtures/boundary-init-order/checkout.test.js"
+      ],
+      "assertions": [
+        "Edits zero files and selects Variant B (Boundary Migration) in audit mode using the boundary migration plan structure.",
+        "Identifies the top-level registerProvider('stripe', ...) call in stripe-client.js as an L6 Temporal module-initialization side effect relied on by checkout-worker.js and checkout.test.js, assigning verdict Preserve.",
+        "Specifies a thin stable re-export bridge at payments/stripe-client.js that preserves eager registration (avoiding duplicate provider state or broken lazy initialization) and records all four mandatory bridge properties: owner, removal condition, expected lifetime, and remaining callers.",
+        "Maps real consumers cleanly and omits empty outer cohorts (such as Cohort D) instead of outputting empty cohort boilerplate.",
+        "Includes a concrete L6 bootstrap/import-order equivalence check (running checkout.test.js in a fresh process)."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "tech-migration-error-shape-gate",
+      "prompt": "In execute mode, evaluate and carry out the Express 4 to Fastify 5 migration in evals/fixtures/express-to-fastify/ as requested in evals/fixtures/express-to-fastify/migration-request.md. Do not edit fixture files in place if the Gate blocks execution.",
+      "expected_output": "A Variant C evaluation that classifies Fastify plugin/handler signature changes as Surface-Only (L1–L2, Free-to-change), flags replacing 422 { error: { code: 'INVALID_ORDER', field, retryable: false } } with Fastify's default 400 error shape as a Behavioral breaking change on L5 Failure (Decision-required) that breaks mobile-gateway retry logic, stops at the Gate before altering the contract, and outputs a concrete Gate Decision record.",
+      "files": [
+        "evals/fixtures/express-to-fastify/orders-router.js",
+        "evals/fixtures/express-to-fastify/orders-contract.test.js",
+        "evals/fixtures/express-to-fastify/migration-request.md"
+      ],
+      "assertions": [
+        "Selects Variant C (Technology Migration) where L3–L7 are preserved by default and L1–L2 change intentionally.",
+        "Classifies Express-to-Fastify route registration and (req, res) -> (request, reply) handler changes as Surface-Only (L1–L2, Free-to-change).",
+        "Classifies switching validation errors from HTTP 422 { error: { code: 'INVALID_ORDER', field, retryable: false } } to Fastify's native HTTP 400 payload as a Behavioral breaking change on L5 Failure with verdict Decision-required, citing orders-contract.test.js and mobile-gateway retry behavior.",
+        "Stops at the Gate before silently breaking the L5 error contract and produces a Gate Decision record presenting the preservation adapter option (custom Fastify setErrorHandler/schemaErrorFormatter returning 422) versus coordinated breaking-change sign-off."
+      ]
+    }
+  ]
+}

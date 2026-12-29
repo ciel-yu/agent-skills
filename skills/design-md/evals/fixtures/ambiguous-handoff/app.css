@@ -1,0 +1,11 @@
+:root {
+  --color-primary: #1D4ED8;
+  --color-surface: #FFFFFF;
+  --radius-md: 4px;
+  --space-md: 16px;
+}
+
+.action-btn {
+  background: var(--color-primary);
+  border-radius: var(--radius-md);
+}

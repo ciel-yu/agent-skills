@@ -1,0 +1,42 @@
+[
+  {
+    "query": "This discount validation function passes all tests, but it has four levels of nested if/else blocks and cryptic variable names. Clean it up without changing behavior.",
+    "should_trigger": true
+  },
+  {
+    "query": "Do a readability pass on the helper functions I just touched in src/orders/checkout.ts—flatten the nested ternaries and replace the boolean flag argument.",
+    "should_trigger": true
+  },
+  {
+    "query": "Simplify parseWebhookHeaders in handler.py; hurried bugfixes left duplicated header normalization and a pass-through wrapper function.",
+    "should_trigger": true
+  },
+  {
+    "query": "Break this 85-line Go request handler into clearer local helpers while preserving exact error status codes and log order.",
+    "should_trigger": true
+  },
+  {
+    "query": "Remove confirmed dead branches, redundant type casts, and noisy '// increment counter' comments in src/auth/session.ts.",
+    "should_trigger": true
+  },
+  {
+    "query": "Migrate our HTTP API from Express 4 middleware to Fastify plugins across all route packages.",
+    "should_trigger": false
+  },
+  {
+    "query": "Move the billing domain types and repository interfaces out of apps/api into packages/billing-core and update every caller.",
+    "should_trigger": false
+  },
+  {
+    "query": "Micro-optimize the hot UTF-8 tokenizer loop in parser.rs to eliminate heap allocations and cut p99 latency by 40%.",
+    "should_trigger": false
+  },
+  {
+    "query": "Implement Stripe webhook signature verification with Redis replay protection and an idempotency table.",
+    "should_trigger": false
+  },
+  {
+    "query": "Walk me through how the CRDT state machine in sync-engine.ts works before we decide whether to touch anything.",
+    "should_trigger": false
+  }
+]

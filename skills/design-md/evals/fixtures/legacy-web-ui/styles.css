@@ -1,0 +1,46 @@
+:root {
+  --brand-navy: #2B4C7E;
+  --brand-navy-hover: #1E375C;
+  --surface-canvas: #F7F9FC;
+  --surface-disabled: #DCE3EC;
+  --text-main: #16202A;
+  --text-inverse: #FFFFFF;
+  --text-disabled: #6B7785;
+  --radius-control: 6px;
+  --space-sm: 8px;
+  --space-md: 16px;
+}
+
+body {
+  background-color: var(--surface-canvas);
+  color: var(--text-main);
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+h1 {
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.btn-primary {
+  background-color: var(--brand-navy);
+  color: var(--text-inverse);
+  border-radius: var(--radius-control);
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.btn-primary:hover {
+  background-color: var(--brand-navy-hover);
+}
+
+.btn-primary:disabled {
+  background-color: var(--surface-disabled);
+  color: var(--text-disabled);
+}

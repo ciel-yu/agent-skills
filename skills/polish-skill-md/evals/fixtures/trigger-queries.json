@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Review skills/deploy-preview/SKILL.md before we publish it and tell me if any bundled scripts or links have issues.",
+    "should_trigger": true
+  },
+  {
+    "query": "This SKILL.md keeps firing on unrelated backend PRs. Tighten its description and move the long API tables into references.",
+    "should_trigger": true
+  },
+  {
+    "query": "Lint our existing migration-helper skill against the Agent Skills specification without editing files yet.",
+    "should_trigger": true
+  },
+  {
+    "query": "Compare our revised SKILL.md against the previous version on the held-out eval prompts.",
+    "should_trigger": true
+  },
+  {
+    "query": "Rewrite skills/changelog-writer/SKILL.md to cut redundant prose and add explicit load cues for its reference docs.",
+    "should_trigger": true
+  },
+  {
+    "query": "Merge our three separate design-token skills into a single unified skill directory.",
+    "should_trigger": false
+  },
+  {
+    "query": "Audit our root AGENTS.md and remove commands that contradict package.json.",
+    "should_trigger": false
+  },
+  {
+    "query": "Design a brand-new Agent Skill from scratch for triaging Sentry alerts.",
+    "should_trigger": false
+  },
+  {
+    "query": "Clean up the formatting and broken headings in docs/architecture.md.",
+    "should_trigger": false
+  },
+  {
+    "query": "Simplify the nested conditionals in src/skills/skillLoader.ts without changing behavior.",
+    "should_trigger": false
+  }
+]

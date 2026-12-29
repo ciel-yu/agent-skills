@@ -1,0 +1,22 @@
+Product: envdiff — deterministic CLI that compares an actual .env file against a required .env.example contract so CI pipelines and local pre-push hooks fail before missing or undeclared secrets ship.
+
+Target users & scenarios:
+1. Application engineers running `envdiff` in a pre-push hook to catch missing local keys after pulling `.env.example` changes.
+2. Platform/CI pipelines running `envdiff --strict --format json` in GitHub Actions against deployment environment manifests without printing secret values.
+
+Core capabilities (strictly these two for v1):
+1. Key-set & rule validation: Parse `.env.example` (required keys + optional inline `# @type=url|int|bool|nonempty` comments) and `.env` (or piped stdin via `-`), detecting missing keys, empty values for required keys, type mismatches, and—under `--strict`—undeclared extra keys. Never emit secret values in output.
+2. Machine & human diff reporting: Output a deterministic key-level status report on stdout with stable CI exit codes.
+
+CLI contract:
+- Synopsis: `envdiff [--schema <path>] [--env <path|->] [--strict] [--format text|json] [--no-color]`
+- Defaults: `--schema .env.example`, `--env .env`, `--strict false`, `--format text`. CLI flags override `ENVDIFF_*` env vars.
+- stdout (`text`): One line per finding (`MISSING <KEY>`, `EMPTY <KEY>`, `INVALID_TYPE <KEY> (expected <type>)`, `UNDECLARED <KEY>`), or `OK: <N> keys verified` when clean.
+- stdout (`json`): `{"ok": boolean, "checked_keys": number, "findings": [{"kind": "missing"|"empty"|"invalid_type"|"undeclared", "key": string, "expected_type": string|null}]}`.
+- stderr: Usage errors, unreadable file paths, or malformed `.env` line numbers only. Never prints raw values.
+- Exit codes: `0` when zero findings, `1` when one or more validation findings exist, `2` on invalid CLI flags, missing schema/env file, or parse syntax error.
+
+AI / network / runtime constraints:
+- Strictly deterministic local binary; zero AI/LLM calls, zero telemetry, zero network access.
+- Must complete in <50ms for files up to 2,000 keys on Linux/macOS/Windows.
+- Non-goals for v1: secret vault syncing, `.env` auto-generation, GUI/web dashboard.

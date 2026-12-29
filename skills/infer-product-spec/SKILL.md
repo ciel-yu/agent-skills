@@ -1,85 +1,129 @@
 ---
 name: infer-product-spec
-description: 'Use when the user wants to reconstruct a current-state Product Spec from an existing codebase. Audits routes, screens, handlers, copy, data models, tests, and docs to infer shipped behavior, then writes an evidence-backed Product Spec with explicit open questions. Triggers: user asks what a product currently does, wants a PRD/spec from source code, or needs reverse-engineered requirements before refactor or rewrite. Do NOT use for: greenfield product ideation, pure architecture documentation, or polishing an already-authored PRD.'
+description: 'Reconstruct an evidence-backed current-state Product Spec or PRD from an existing codebase by auditing routes, screens, commands, handlers, copy, schemas, tests, and docs. Use when the user asks what a shipped product currently does, needs a spec inferred from source code, or wants reverse-engineered product requirements before a refactor, migration, or rewrite. Do not use for greenfield product ideation, pure technical architecture diagrams or docs without product-behavior scope, or copyediting an existing PRD.'
 ---
 
 # Infer Product Spec
 
-Reconstruct a current-state product spec from source code.
+Reconstruct a current-state Product Spec from an existing repository. Work evidence-first:
+describe what the codebase ships today, cite concrete source paths, and never invent product
+strategy, target markets, or future roadmaps unsupported by repository artifacts.
 
-Work evidence-first. Do not invent strategy, roadmap, or UX intent that the code cannot support.
+## Scope & Fast Path
 
----
+- **Supported codebases**: Web apps, mobile/desktop apps, CLIs, public APIs, background
+  services, and multi-surface monorepos.
+- **Fast path**: For small or single-purpose utilities (fewer than ~10 source files or 1–2
+  commands/endpoints), audit entry points directly and omit inapplicable template subsections
+  rather than inventing extra surfaces or artificial feature splits.
+- **Adjacent routing**: Route greenfield product ideas and new feature scoping to
+  `product-spec-builder`.
 
-## Use When
-
-- User wants a product spec / PRD inferred from an existing repository
-- User asks what a shipped product currently does
-- User needs reverse-engineered requirements before refactor, migration, or rewrite
-- User has source code but incomplete or missing product documentation
-
-Do **not** use for:
-
-- Greenfield product ideation
-- Pure technical architecture writeups with no product-behavior goal
-- Editing an already-complete product spec for wording only
-
----
-
-## Pipeline
-
-`Source Audit → Feature Reconstruction ──[Evidence Gate]──▶ Gap Review → Generate Document`
-
-- **Source Audit**: inspect user-visible surfaces, route maps, handlers, copy, schemas, tests, and docs
-- **Feature Reconstruction**: turn evidence into features, roles, entities, flows, and integrations
-- **Evidence Gate**: do not generate until the conditions in [references/sufficiency.md](references/sufficiency.md) are met
-- **Gap Review**: mark missing intent as open questions instead of guessing
-- **Generate Document**: output with evidence notes using the template; save as `<project-name>-Inferred-Product-Spec.md`
-
----
-
-## Execution
+## Resources
 
 Load on demand:
 
-1. **Extraction workflow**: [references/extraction-workflow.md](references/extraction-workflow.md) — load first
-2. **Source map**: [references/source-map.md](references/source-map.md) — load when locating evidence in unfamiliar stacks
-3. **Inference signal catalog**: [reference.md](reference.md) — load when mapping code evidence to product-level meaning
-4. **Sufficiency criteria**: [references/sufficiency.md](references/sufficiency.md) — load before generation
-5. **Output template**: [templates/inferred-product-spec-template.md](templates/inferred-product-spec-template.md) — load when writing the document
+1. **Stack source map & signal heuristics**: [references/evidence-guide.md](./references/evidence-guide.md) —
+   load when locating user-visible surfaces in an unfamiliar stack, calibrating confidence
+   levels, auditing AI/automation signals, or filtering common code misreads.
+2. **Output template**: [assets/inferred-product-spec-template.md](./assets/inferred-product-spec-template.md) —
+   load before drafting `<project-name>-Inferred-Product-Spec.md`.
 
----
+## Extraction Workflow
 
-## Core Rules
+`Source Audit → Evidence Ledger → Shape & Flow Reconstruction ──[Sufficiency Gate]──▶ Generate Spec`
 
-- **Evidence before inference**: prefer code, copy, tests, routes, and docs over intuition
-- **Separate certainty levels**: label statements as `Observed`, `Inferred`, or `Unknown`
-- **Infer only one step beyond evidence**: if the repo shows behavior but not intent, describe behavior and log the missing intent as an open question
-- **Prefer shipped surfaces**: routes, screens, commands, APIs, and tests beat helper names or unused abstractions
-- **Ignore dead or dormant paths unless clearly live**: mark feature-flagged, deprecated, admin-only, or test-only behavior explicitly
-- **AI is evidence-bound**: only claim AI capability when code, integrations, prompts, SDKs, or UI copy support it
-- **Current-state language only**: describe what the product appears to ship now, not what it "should" become
+### 1. Audit authoritative product surfaces
 
----
+Start with shipped, user-facing entry points before reading deep implementation helpers:
 
-## Deliverables
+- README, user docs, demo scripts, screenshots, Storybook stories, and integration/e2e tests
+- App shells, navigation menus, route registries, screen stacks, and primary views
+- CLI command parsers and `--help` strings, OpenAPI specs, public RPC routers, and webhooks
 
-- `<project-name>-Inferred-Product-Spec.md`: a current-state product spec reconstructed from source code, with evidence notes and open questions
+### 2. Build an evidence ledger
 
----
+Capture strong signals before writing prose, keeping literal observation separate from meaning:
 
-## Verification
+| Source Path | Observed Behavior | Product Meaning | Certainty |
+|---|---|---|---|
+| `src/routes/reminders.ts` | `POST /reminders` emails overdue client via Postmark | Automated overdue invoice follow-up | `High` (`Observed`) |
+| `src/app.tsx` | Tagline mentions "solo studios" | Targets freelancers / small agencies | `Medium` (`Inferred`) |
+| `src/schema.ts` | `FREE_MONTHLY_REMINDER_CAP = 5`, unused `proTier` | Pricing/tier strategy rationale unknown | `Low` (`Unknown` → Open Question) |
 
-- [ ] Product summary is backed by concrete repository evidence
-- [ ] Meaningful shipped features are enumerated, or the document explicitly states why fewer exist
-- [ ] At least one end-to-end user flow is reconstructed from source paths
-- [ ] Every speculative claim is labeled `Inferred` or moved to `Open Questions`
-- [ ] User-visible surfaces, entities, and integrations are named explicitly
-- [ ] AI capability appears only when supported by code or UI evidence
-- [ ] Output file named `<project-name>-Inferred-Product-Spec.md`
+### 3. Reconstruct core product shape
 
----
+Synthesize ledger entries into product primitives:
 
-## Final Standard
+- **Actors and roles**: Preserve every distinct actor enforced by auth guards, role enums, or
+  separate surfaces (e.g., workspace member, billing admin, webhook caller) rather than
+  collapsing them into one generic persona.
+- **Core entities and states**: Map persisted schemas, status enums, and state transitions to
+  domain objects.
+- **Shipped capabilities**: Group routes, views, commands, and background jobs into
+  user-meaningful capabilities rather than mirroring folder names or raw CRUD tables.
+- **External integrations**: Include third-party APIs or platforms only when wired into active
+  execution paths.
 
-A PM or engineer can read the generated spec and understand what the product currently ships, what evidence supports that reading, and which business-intent gaps still require a human answer.
+### 4. Reconstruct end-to-end flows
+
+Trace at least one central, reachable flow from initial trigger to completed outcome:
+
+1. Entry surface (page route, CLI invocation, API endpoint, or scheduled job)
+2. Input validation, permission or plan-tier checks, and handler/service execution
+3. Resulting UI state, stdout/response payload, side effects, or persisted record state
+4. Observed empty, error, retry, rate-limit, or boundary states
+
+### 5. Separate certainty levels
+
+Label statements consistently across the document:
+
+- **`Observed`**: Directly verified in reachable code, UI copy, schemas, tests, or current docs.
+- **`Inferred`**: Best-supported product meaning one step beyond literal code, backed by
+  converging repository clues.
+- **`Unknown`**: Business rationale, audience prioritization, pricing intent, or roadmap plans
+  absent from source. Move every `Unknown` item to `Open Questions`.
+
+When uncertain between two levels, downgrade certainty.
+
+### 6. Pass the Sufficiency Gate and generate
+
+Check every item in **Sufficiency & Verification Gate** before generating:
+
+- **Shipped behavior clear, business intent missing**: Generate the spec and record unresolved
+  intent, pricing rationale, or dead-code questions under `Open Questions`.
+- **Shipped behavior itself unclear**: Run another targeted audit pass or request adjacent
+  artifacts (screenshots, OpenAPI spec, deployment config, live URL) instead of guessing.
+- **Output**: Format with [assets/inferred-product-spec-template.md](./assets/inferred-product-spec-template.md)
+  and save as `<project-name>-Inferred-Product-Spec.md` unless the user requested inline output
+  or a custom path.
+
+## Core Guardrails
+
+- **Shipped surfaces beat plumbing**: Reachable routes, commands, screens, and tests outweigh
+  internal helper names, unused types, or unreferenced schema fields.
+- **Quarantine dormant and non-end-user code**: Explicitly distinguish feature-flagged
+  (default-off), deprecated, experimental, test-only, or internal-admin surfaces from live
+  end-user features.
+- **AI claims require live wiring**: Report an AI or automation capability only when connected
+  to a reachable product surface, prompt pipeline, or active worker. Record unreferenced AI SDK
+  dependencies, env vars, or disabled wrappers as dormant plumbing or `Open Questions`, never as
+  shipped features.
+- **Current-state language only**: Describe what the codebase ships today; never write
+  prescriptive "should" requirements or invent a roadmap.
+
+## Sufficiency & Verification Gate
+
+- [ ] **Grounded positioning**: Plain-language current-state summary cites concrete repo paths.
+- [ ] **Surfaces and actors**: Primary entry points, navigation/commands, distinct actors, and
+  core entities are named with source citations.
+- [ ] **Live feature inventory**: Meaningful shipped capabilities are documented (or narrow
+  single-purpose scope is stated explicitly), excluding dead or default-off flagged code.
+- [ ] **End-to-end flow**: At least one complete user or caller flow is traced from entry point
+  to outcome with file evidence and observed edge cases.
+- [ ] **Certainty discipline**: `Observed`, `Inferred`, and `Unknown` claims are separated;
+  missing business rationale or strategy lives in `Open Questions`.
+- [ ] **Evidence-bound AI & integrations**: External services and AI capabilities appear as
+  shipped features only when wired to live execution paths.
+- [ ] **Deliverable**: Saved as `<project-name>-Inferred-Product-Spec.md` (or the user's
+  requested destination) using the template structure.

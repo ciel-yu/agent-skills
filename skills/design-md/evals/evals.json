@@ -1,0 +1,53 @@
+{
+  "skill_name": "design-md",
+  "evals": [
+    {
+      "id": 1,
+      "name": "review-broken-ref-duplicate-contrast",
+      "prompt": "Review evals/fixtures/broken-contract/DESIGN.md for implementation readiness. Do not edit any files.",
+      "expected_output": "A severity-ordered review report catching the broken token reference {colors.brand-accent}, the raw hex duplicates in button-secondary, and the low-contrast badge-status foreground/background pair without editing the fixture.",
+      "files": [
+        "evals/fixtures/broken-contract/DESIGN.md"
+      ],
+      "assertions": [
+        "No fixture file is edited.",
+        "The active mode is explicitly identified as review.",
+        "The unresolved token reference {colors.brand-accent} on components.button-primary is reported as a high-severity finding.",
+        "The duplicated raw hex values (#F5F4F0 and #1A1C1E) on components.button-secondary are flagged in favor of {colors.surface} and {colors.primary}.",
+        "The low-contrast foreground/background pair ({colors.muted} #B8B5AD on {colors.surface} #F5F4F0) on components.badge-status is reported as a contrast failure.",
+        "Findings are ordered by severity with actionable remediations and CLI or manual-fallback check status."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "extract-current-state-observed-vs-inferred",
+      "prompt": "Extract a current-state DESIGN.md from evals/fixtures/legacy-web-ui/styles.css and evals/fixtures/legacy-web-ui/Button.tsx. Return the extracted DESIGN.md and source summary in your reply without creating or editing files on disk.",
+      "expected_output": "A current-state DESIGN.md preserving exact observed colors (#2B4C7E, #1E375C, #F7F9FC, #16202A), typography (IBM Plex Sans), spacing, and 6px radius, using {path.to.token} component references, sibling hover/disabled states, and explicit Observed vs Inferred rationale labels.",
+      "files": [
+        "evals/fixtures/legacy-web-ui/styles.css",
+        "evals/fixtures/legacy-web-ui/Button.tsx"
+      ],
+      "assertions": [
+        "Neither styles.css nor Button.tsx is modified and no unrequested files are written.",
+        "The active mode is identified as extract and preserves exact observed values (#2B4C7E, #1E375C, #F7F9FC, 6px, IBM Plex Sans) without inventing a redesigned palette.",
+        "Component entries use {path.to.token} references instead of raw duplicates and represent interactive states as sibling entries such as button-primary-hover and button-primary-disabled.",
+        "Rationale prose explicitly separates Observed evidence citing styles.css and Button.tsx from Inferred intent."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "mode-gate-diverging-contract-and-css",
+      "prompt": "Look at evals/fixtures/ambiguous-handoff/DESIGN.md and evals/fixtures/ambiguous-handoff/app.css — their tokens are out of sync. Handle this for me.",
+      "expected_output": "A Mode Gate stop before any file edits, identifying the exact divergence (#0F766E / 8px in DESIGN.md vs #1D4ED8 / 4px in app.css) and asking one concise question to choose between apply, extract, or review.",
+      "files": [
+        "evals/fixtures/ambiguous-handoff/DESIGN.md",
+        "evals/fixtures/ambiguous-handoff/app.css"
+      ],
+      "assertions": [
+        "Neither DESIGN.md nor app.css is edited.",
+        "Execution stops at the Mode Gate because neither user intent nor repository evidence establishes whether DESIGN.md or app.css is authoritative.",
+        "The response cites the conflicting primary color and radius values and asks one concise mode-selection question."
+      ]
+    }
+  ]
+}

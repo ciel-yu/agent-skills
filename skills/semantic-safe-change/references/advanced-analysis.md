@@ -1,65 +1,43 @@
-# Advanced Analysis
+# Advanced Analysis: Hidden Paths and Lineage
 
-Use this reference only when ordinary interface inspection does not fully capture the semantic risk — when hidden control paths, value propagation, or lifecycle behavior could silently change across a refactor, boundary move, or technology migration.
-
-Do **not** make CFG/DFG the default workflow. Use control-flow and data-flow thinking only to explain caller-visible behavior that straightforward analysis misses.
+Load this reference **only** when signature and export inspection misses caller-observable risk. Do not build formal control-flow or data-flow graphs by default; write a short path inventory only for hidden mechanisms that alter observable `L1–L6` behavior.
 
 ---
 
-## When to use
+## When to Load
 
-Load this file when:
-
-- branch order, exception paths, or retry logic affect externally observable results
-- module initialization order affects exported values, registration, or side effects
-- async sequencing, lifecycle transitions, or scheduler differences affect correctness
-- a value is transformed through several intermediate steps before reaching an observable output
-- dynamic loading, registries, dependency injection, or generated code hide the real path from consumer to implementation
-- a supposedly pure re-export or adapter actually changes timing, side effects, or lifecycle behavior
-- state-machine behavior is embedded in tangled conditionals rather than explicit types
+- **Branch, exception, or retry routing (`L3`, `L5`)**: evaluation order, fallback branches, or partial-failure recovery alter externally visible outputs or error contracts.
+- **Module load and initialization order (`L6`)**: importing a file mutates globals, registers plugins/providers/routes, seeds caches, or reads environment config at top level.
+- **Async sequencing and lifecycle (`L6`)**: microtask vs macrotask timing, middleware/hook ordering, stream backpressure, or startup/teardown sequence affects correctness.
+- **Multi-step value lineage (`L2–L4`)**: inputs, auth context, config, or cached objects undergo multiple normalizations, in-place mutations, or serializations before crossing a boundary.
+- **Opaque discovery (`L1`)**: dynamic `import()`, DI containers, string-keyed registries, or generated bindings hide the path from caller to implementation.
+- **Non-neutral bridges**: a seemingly pure barrel re-export or adapter changes eager vs lazy evaluation, singleton/`instanceof` identity, or `this` binding.
 
 ---
 
-## Analysis lenses
+## Two Practical Lenses
 
-Use the concepts informally. A short written map is usually sufficient; formal graph construction is optional and rarely necessary.
-
-- **Control-flow view**: trace load order, registration order, branch paths, exceptions, async handoff points, teardown behavior, and state transitions that callers or runtime wiring depend on.
-- **Data-flow view**: trace how important values — exported values, config, cached state, normalized inputs, derived outputs — travel through the system, where they are transformed, cached, or dropped, and what crosses boundaries.
+- **Control-flow lens**: trace module evaluation order, registration sequence, branch/exception exits, async handoffs, and teardown hooks that observers rely on.
+- **Data-flow lens**: trace how critical values (config, normalized inputs, cached state, persisted fields, error payloads) enter, mutate, cache, or cross boundaries.
 
 ---
 
-## Path inventory
+## Path Inventory Record
 
-For each risky path (refactor, boundary, or migration), note:
+For each risky path, capture six concise items:
 
-1. trigger condition
-2. control path taken (including how consumers discover or activate it)
-3. what values cross the boundary and where they are transformed
-4. observable effect that must remain stable: output, side effect, ordering, lifecycle, error behavior
-5. whether the behavior is Intentional, Relied-upon accidental, Ambiguous, or Dead
-6. what temporary bridge is required, if any
-
----
-
-## Rule
-
-Preserve what callers observe, not the exact internal path shape.
-
-- If the same observable behavior can be preserved with a simpler path, simplify.
-- If hidden path differences would change ordering, initialization, caching, or side effects, treat that as part of the semantic surface.
-- If a path is accidental or dead, classify it before deciding whether to carry it through.
-- Keep branch structure only when callers observe it through behavior, ordering, timing, side effects, or error semantics.
-- If two paths are structurally different but semantically equivalent, merge them in the replacement.
+1. **Trigger**: input, module import event, lifecycle hook, or failure condition activating the path.
+2. **Execution route**: discovery entry point through intermediate handlers to return value or side effect.
+3. **Value lineage**: where key data is defaulted, mutated in place, cached, stripped, or serialized.
+4. **Observable guarantee (`L1–L7`)**: exact output, side effect, error shape, singleton identity, or ordering property an observer detects.
+5. **Class & verdict**: `Required`, `Relied-on incidental`, `Ambiguous`, or `Dead` → `Preserve`, `Decision-required`, or `Free-to-change` ([surface-and-delineation.md](./surface-and-delineation.md)).
+6. **Bridge constraint**: eager-import, shared-singleton, or adapter requirement needed during coexistence.
 
 ---
 
-## Output
+## Preservation Rules and Downstream Feeds
 
-Feed the path inventory into:
-
-- semantic contract or behavioral contract clauses
-- legacy behavior classifications
-- migration-shape constraints
-- surface-equivalence checks for risky cohorts
-- equivalence checks for sensitive paths
+- **Preserve observable outcomes, not internal topology.** Merge or flatten tangled branches whenever `L3` outputs, `L4` effects, `L5` errors, and `L6` ordering remain identical.
+- **Treat top-level side effects as `L6` surface.** Moving code behind a lazy dynamic import or pruning an "unused" import breaks registries and polyfills that rely on eager evaluation.
+- **Protect singleton and class identity.** Dual specifiers (CJS + ESM, or old file + copied file instead of a single re-export target) instantiate duplicate state and break `instanceof`.
+- **Feed findings directly into:** Phase A/B surface tables ([surface-and-delineation.md](./surface-and-delineation.md)), seam/bridge design, and fresh-process smoke or characterization tests ([verification-and-cutover.md](./verification-and-cutover.md)).

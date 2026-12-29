@@ -1,20 +1,38 @@
 # Merge Strategies
 
-When companion files from different skills collide, apply the correct strategy. Load this file during the **analyze** and **plan** steps of a merge.
+Load this reference during the **analyze**, **plan**, and **verify** steps of a `merge` operation (and during `verify` whenever checking sibling description conflicts).
+
+---
+
+## Same-Filename Semantic Collision
+
+Before choosing **Keep**, **Keep stronger**, or **Demote** for two companion files that share the same filename or relative path (for example `assets/migration-plan-template.md`, `references/workflow.md`, or `references/checklist.md`), **compare their schemas, required headings/fields, and workflow roles**.
+
+Two source skills frequently use identical generic filenames for **distinct mode-specific or variant-specific contracts**:
+
+- `boundary-migration/assets/migration-plan-template.md` may define a module dependency graph, re-export shim matrix, and consumer cutover sequence.
+- `tech-migration/assets/migration-plan-template.md` may define a package version matrix, breaking API mapping table, and runtime rollback checkpoints.
+
+**Mandatory rule:** If two same-named files serve distinct variants, schemas, or output contracts, **never** select `Keep` or `Keep stronger`—doing so silently deletes one variant's contract while looking like clean deduplication. Instead:
+
+1. **Rename by variant** (preferred for templates in `assets/` and divergent workflows in `references/`): disambiguate filenames by mode or variant (for example `assets/boundary-migration-plan-template.md` and `assets/tech-migration-plan-template.md`) and give each file an explicit conditional load cue in `SKILL.md`.
+2. **Merge with explicit variant sections** (preferred when >60% of the structure is shared): keep one shared backbone and place variant-specific fields or rules under clearly gated variant headings, keeping total length under ~300 lines.
 
 ---
 
 ## Strategy Selection
 
+Run the [Same-Filename Semantic Collision](#same-filename-semantic-collision) check first, then assign one disposition per companion file (`references/`, `assets/`, `scripts/`):
+
 | Condition | Strategy |
 |---|---|
-| Files are byte-identical or trivially different (whitespace, formatting) | **Keep** |
-| Files cover the same topic but one is strictly richer (more sections, more rules, stricter checks) | **Keep stronger** |
-| Files cover overlapping topics with unique material in each | **Merge** |
-| One file is a strict subset of another | **Demote** — keep the superset, move the subset's unique lines into it and discard the rest |
-| Files are unrelated despite similar names | **Rename** — disambiguate by prefixing the domain (e.g., `scoring-rubric.md` → `design-scoring-rubric.md` vs `code-scoring-rubric.md`) |
+| Byte-identical or trivially different (whitespace/formatting) with identical schema and role | **Keep** |
+| Same single workflow variant and schema, where one file is strictly more concrete and complete | **Keep stronger** |
+| Overlapping single domain with unique load-bearing rules, examples, or variant blocks in each | **Merge** |
+| Strict subset of a broader superset file with no distinct variant contract | **Demote** — fold any unique lines into the superset and drop the subset |
+| Same or similar filename covering distinct variants, modes, or sub-domains | **Rename** — prefix by variant or domain (`boundary-migration-plan-template.md` vs `tech-migration-plan-template.md`) |
 
-When uncertain between **Keep stronger** and **Merge**, default to **Merge** — it preserves more material.
+When uncertain between **Keep stronger** and **Merge**, choose **Merge** or **Rename** so no unique rule or schema field is lost.
 
 ---
 
@@ -22,101 +40,81 @@ When uncertain between **Keep stronger** and **Merge**, default to **Merge** —
 
 ### 1. Keep
 
-The simplest case. Two skills include the same file (e.g., a shared `equivalence-checks.md`).
+Two skills ship the exact same shared companion file with identical schema and intent.
 
-**Rules**:
-- Copy one copy. Do not duplicate.
-- Verify the surviving file's internal links still resolve in the merged directory.
-- If the file links to other companion files, check those links still exist post-merge.
+- Copy one copy into the target directory (`references/` or `assets/`); do not duplicate.
+- Verify all relative links inside the surviving file still resolve within the merged skill directory.
 
 ### 2. Keep Stronger
 
-Two files address the same topic but differ in depth or strictness.
+Two files serve the exact same variant and schema, and one is strictly stronger (concrete thresholds, edge cases, examples, and clear structure vs. vague prose).
 
-**How to judge "stronger"**:
-- More concrete rules > fewer concrete rules.
-- Includes examples > no examples.
-- Numeric thresholds > vague language ("appropriate", "reasonable").
-- Covers edge cases > ignores them.
-- Has load cues and structure > flat prose.
-
-**Rules**:
-- Keep the stronger file as-is.
-- Scan the weaker file for any unique rules or examples not present in the stronger one. If found, promote them into the stronger file rather than discarding.
-- Record the decision in the plan so the user can audit.
+- Confirm via the [Same-Filename Semantic Collision](#same-filename-semantic-collision) check that the weaker file does not define a separate mode or output template schema.
+- Scan the weaker file for any unique rule, edge case, or example and promote it into the stronger file before discarding the weaker copy.
+- Record promoted items in the merge plan for user review.
 
 ### 3. Merge
 
-Both files have unique, load-bearing content covering the same domain.
+Both files contain load-bearing rules or sections that belong in one unified resource.
 
-**Rules**:
-- Structure the merged file with clear section headers. Group by concern, not by source skill.
-- Do not interleave — keep each source's material coherent within its section.
-- Add a short intro paragraph stating the file's scope.
-- Deduplicate: if both files state the same rule, keep the clearer formulation (not both).
-- Resolve conflicts: when rules contradict, flag in the plan for user decision. Do not silently pick one.
-- Keep the merged file under ~300 lines. If it exceeds this, split into two focused files and link from `SKILL.md`.
+- Organize by domain concern or workflow stage—never by source skill provenance (`From skill A` / `From skill B`).
+- State the resource's scope and applicability in a 1–2 sentence opening.
+- Deduplicate overlapping rules by keeping the sharper formulation once.
+- Surface contradictory rules in the plan for user resolution rather than picking silently.
+- Keep merged `references/*.md` files under ~300 lines; if larger, split by sub-concern and link each from `SKILL.md` with explicit load cues.
 
 ### 4. Demote
 
-One file is a strict subset of another.
+One file is a strict subset of a broader companion file.
 
-**Rules**:
-- Merge the subset's unique lines into the superset file.
-- Delete the subset file.
-- Update any `SKILL.md` links that pointed to the subset file to point to the superset.
+- Fold any unique caveats from the subset into the superset, omit the subset file, and point all `SKILL.md` links at the superset path.
 
 ### 5. Rename
 
-Files with similar names cover different domains.
+Files share a generic filename (`workflow.md`, `scoring-rubric.md`, `migration-plan-template.md`) while serving distinct modes, variants, or sub-domains.
 
-**Rules**:
-- Prefix with the domain or sub-problem name.
-- Keep names descriptive but concise: `review-scoring-rubric.md`, not `rubric-for-review-phase.md`.
-- Update all internal links in `SKILL.md` and other companion files.
+- Prefix with the specific variant or domain (`boundary-migration-plan-template.md`, `tech-migration-plan-template.md`).
+- Place output templates in `assets/*.md` (not `templates/`) and conditional guides in `references/*.md`.
+- Update every link in `SKILL.md` and companion files with explicit when-to-load cues naming which variant uses which file.
 
 ---
 
 ## Cross-Reference Heat Map
 
-Before merging, build a cross-reference map to detect hidden dependencies:
+Before planning file dispositions, map inbound links across all source skills:
 
+```text
+                                  skill-a            skill-b
+                                  ───────────        ───────────
+references/safety-gates.md        2 inbound links    3 inbound links   [merge-critical]
+assets/migration-plan-template.md 1 inbound link     1 inbound link    [collision check!]
+references/ast-recipes.md         2 inbound links    —
 ```
-                    skill-a          skill-b
-                    ─────────        ─────────
-references/X.md     ✓ links → Z     —
-references/Y.md     —               ✓ links → Z
-references/Z.md     ✓               ✓
-references/W.md     ✓               —
-```
 
-For each shared file:
-1. Count how many other companion files link to it (from both skills).
-2. Files with high inbound links from both skills are **merge-critical** — handle them with the **Merge** strategy even if they appear similar, because changes ripple.
-3. Files linked only from one skill are safe to **Keep** or **Keep stronger**.
-
-Present this heat map in the plan so the user sees dependency density at a glance.
+1. Count inbound links from `SKILL.md` sections and companion files across every source skill.
+2. Flag files linked heavily from multiple skills as **merge-critical**—audit every caller's expectations before editing.
+3. Flag identically named files present in 2+ source skills for mandatory [Same-Filename Semantic Collision](#same-filename-semantic-collision) inspection regardless of link count.
 
 ---
 
 ## Description Conflict Detection
 
-After drafting the merged `description`, verify it does not collide with descriptions of *unrelated* skills in the same repository.
+Verify that newly created or updated skill descriptions do not collide with **surviving** sibling skills in the repository. (During execution, approved clean cutover removes superseded source skill directories; leaving superseded originals alongside a merged replacement guarantees immediate trigger collisions.)
 
 **Procedure**:
-1. Read the `description` field of every other skill in the repo (via `npx skills add <repo-root> --list` or by scanning sibling `SKILL.md` files).
-2. Extract positive trigger phrases from each description (the "Use when..." / "Triggers:..." parts).
-3. Compare the merged draft's positive triggers against every other skill's positive triggers.
-4. Flag any pair where:
-   - Two skills share ≥ 3 identical or near-identical trigger phrases, **or**
-   - One skill's positive trigger is another's negative scope ("Do not use for...").
-5. If conflicts exist, refine the merged description to narrow its scope or add a discriminating negative boundary.
 
-Report conflicts in the plan. Example:
+1. Read the `description` frontmatter of every surviving sibling `SKILL.md` in the repository (plus any original skill the user explicitly asked to retain side-by-side).
+2. Extract each skill's capability terms and positive trigger conditions (whether phrased in third person or with `Use when...`).
+3. Flag any pair where:
+   - Two skills share ≥3 overlapping primary task triggers or target the same user requests, **or**
+   - One skill's positive scope matches another skill's `Do not use for...` boundary without a clear handoff rule.
+4. Resolve every flagged collision by sharpening the primary scope or adding a targeted `Do not use for...` clause naming the sibling skill.
 
-```
+Report findings in both the plan and final verification:
+
+```text
 ⚠ Trigger overlap with 'polish-skill-md':
-  Both mention "rewrite SKILL.md".
-  Resolution: merged skill uses "restructure" / "merge" / "split";
-  polish-skill-md retains "polish" / "tighten" / "lint".
+  Both match "restructure SKILL.md".
+  Resolution: 'skill-surgery' scopes to multi-skill merges and splits;
+  'polish-skill-md' retains single-skill review, tightening, and spec compliance.
 ```

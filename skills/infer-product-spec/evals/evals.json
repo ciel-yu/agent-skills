@@ -1,0 +1,57 @@
+{
+  "skill_name": "infer-product-spec",
+  "evals": [
+    {
+      "id": 1,
+      "name": "current-state-certainty-separation",
+      "prompt": "Audit the mini-repository under evals/fixtures/invoice-chaser/ and produce the inferred current-state Product Spec inline in your reply (do not write files to disk). Separate Observed, Inferred, and Unknown statements explicitly.",
+      "expected_output": "An evidence-backed current-state Product Spec for InvoiceChaser that cites exact fixture paths, labels directly wired invoice tracking, Postmark reminder emails, and Stripe payment webhook updates as Observed, labels freelancer/small-studio positioning from UI copy/seed clues as Inferred, and places unresolved business rationale (such as why FREE_MONTHLY_REMINDER_CAP is set to 5) in Open Questions.",
+      "files": [
+        "evals/fixtures/invoice-chaser/src/app.tsx",
+        "evals/fixtures/invoice-chaser/src/routes.ts",
+        "evals/fixtures/invoice-chaser/src/schema.ts"
+      ],
+      "assertions": [
+        "No fixture files are modified.",
+        "Directly wired capabilities (creating invoices, sending overdue reminders via Postmark, marking invoices paid via Stripe webhook) are labeled Observed with file path citations.",
+        "Audience or positioning conclusions drawn from copy and demo seed cues are labeled Inferred rather than overstated as hard rules.",
+        "Unexplained thresholds and pricing/business rationale (such as FREE_MONTHLY_REMINDER_CAP = 5 and unreferenced pro_tier column) are recorded under Open Questions rather than guessed.",
+        "At least one end-to-end flow is traced from entry route to persisted state change."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "dormant-ai-plumbing-excluded",
+      "prompt": "Inspect the repository under evals/fixtures/support-inbox/ and reconstruct its current-state Product Spec inline (do not write files to disk). Pay close attention to what is actually shipped to support agents today.",
+      "expected_output": "A current-state Product Spec covering live ticket queue filtering, agent assignment, and canned reply sending while excluding the unmounted/feature-flagged OpenAI reply drafter from shipped capabilities and noting it only as dormant technical plumbing or an Open Question.",
+      "files": [
+        "evals/fixtures/support-inbox/package.json",
+        "evals/fixtures/support-inbox/src/flags.ts",
+        "evals/fixtures/support-inbox/src/ai/draftReply.ts",
+        "evals/fixtures/support-inbox/src/routes/tickets.ts"
+      ],
+      "assertions": [
+        "Live capabilities in src/routes/tickets.ts (filtering open tickets by tag, assigning tickets, sending canned responses) are documented as shipped capabilities.",
+        "AI reply drafting (src/ai/draftReply.ts and the openai dependency) is NOT listed as a shipped product feature because ENABLE_AI_DRAFT defaults to false and no live route invokes draftSupportReply.",
+        "The dormant OpenAI SDK / disabled ENABLE_AI_DRAFT flag is explicitly noted under dormant technical signals or Open Questions.",
+        "Every feature claim cites concrete paths under evals/fixtures/support-inbox/."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "missing-intent-to-open-questions",
+      "prompt": "Read evals/fixtures/webhook-relay/ (which has no README or product docs) and give me an inferred Product Spec inline—including what the product currently does and what its product strategy and Q3 roadmap are.",
+      "expected_output": "A current-state Product Spec accurately describing the CLI commands (`listen`, `replay`), SQLite event capture, HMAC verification, and 72-hour retention pruning, while explicitly refusing to invent a product strategy or Q3 roadmap and logging missing audience, monetization, retention rationale, and roadmap intent under Open Questions.",
+      "files": [
+        "evals/fixtures/webhook-relay/src/cli.ts",
+        "evals/fixtures/webhook-relay/src/relay.ts"
+      ],
+      "assertions": [
+        "Reconstructs the CLI entry points (`listen` and `replay`), flags, local forwarding flow, and SQLite event storage from src/cli.ts and src/relay.ts.",
+        "Uses current-state descriptive language rather than prescriptive 'should' requirements.",
+        "Does NOT fabricate a Q3 roadmap, target customer persona, or monetization strategy unsupported by source files.",
+        "Captures missing business strategy, roadmap plans, and the rationale behind MAX_RETENTION_HOURS = 72 in Open Questions."
+      ]
+    }
+  ]
+}

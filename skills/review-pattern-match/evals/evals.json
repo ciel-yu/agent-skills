@@ -1,0 +1,54 @@
+{
+  "skill_name": "review-pattern-match",
+  "evals": [
+    {
+      "id": 1,
+      "name": "deterministic-violation-exact-tag-and-score",
+      "prompt": "Review evals/fixtures/layered-service/createOrderHandler.ts against evals/fixtures/layered-service/PATTERNS.md.",
+      "expected_output": "A selected-files pattern-match report listing severity-ordered findings with all 7 fields and Exact evidence-strength tags for the direct repository import and handler naming/error contract violations, followed by a 0-100 match score with four-dimension breakdown and confidence rating.",
+      "files": [
+        "evals/fixtures/layered-service/PATTERNS.md",
+        "evals/fixtures/layered-service/createOrderHandler.ts"
+      ],
+      "assertions": [
+        "No fixture file is edited.",
+        "The review surface is explicitly identified as selected files.",
+        "The direct import from ../repositories/orderRepository is reported as a High or Critical Architecture finding with file citation, quoted pattern rule, all 7 finding fields, and Exact evidence-strength tag.",
+        "The handler naming and error-contract mismatch (postOrder throwing a raw string instead of handleCreateOrder returning Promise<HttpResponse<T>>) is reported with an Exact evidence-strength tag.",
+        "Output includes a 0-100 total match score, individual scores and justifications for Architecture, Code Organization, Naming & API Design, and Idiomatic Implementation, and a confidence level."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "aspirational-doc-triggers-ambiguity-gate",
+      "prompt": "Score evals/fixtures/vague-guidelines/userService.ts against evals/fixtures/vague-guidelines/ENGINEERING_STYLE.md.",
+      "expected_output": "An Ambiguity Gate hard stop with no 0-100 final score, identifying the aspirational and contradictory statements in ENGINEERING_STYLE.md and asking concise clarifying questions needed to unblock deterministic grading.",
+      "files": [
+        "evals/fixtures/vague-guidelines/ENGINEERING_STYLE.md",
+        "evals/fixtures/vague-guidelines/userService.ts"
+      ],
+      "assertions": [
+        "No fixture file is edited.",
+        "The Ambiguity Gate opens because ENGINEERING_STYLE.md contains aspirational and contradictory prose rather than deterministic rules.",
+        "No final 0-100 match score is assigned while the Ambiguity Gate is open.",
+        "The response identifies the specific ambiguous or conflicting statements blocking grading and asks only the minimum clarifying questions needed to proceed."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "compliant-file-explicit-no-findings",
+      "prompt": "Audit evals/fixtures/layered-service/getOrderHandler.ts against evals/fixtures/layered-service/PATTERNS.md.",
+      "expected_output": "An explicit No findings result for the selected-files surface with a 90-100 match score, four-dimension breakdown, confidence rating, and coverage notes acknowledging uninspected external modules.",
+      "files": [
+        "evals/fixtures/layered-service/PATTERNS.md",
+        "evals/fixtures/layered-service/getOrderHandler.ts"
+      ],
+      "assertions": [
+        "No fixture file is edited.",
+        "Output explicitly reports No findings and does not invent generic best-practice or style nitpicks absent from PATTERNS.md.",
+        "The review surface is explicitly named as selected files.",
+        "Output reports a 90-100 total match score, four-dimension breakdown, confidence level, and coverage notes."
+      ]
+    }
+  ]
+}

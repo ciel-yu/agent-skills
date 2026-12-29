@@ -1,0 +1,42 @@
+[
+  {
+    "query": "I want to build a lightweight incident status page tool for indie SaaS founders—interview me and turn it into a buildable Product Spec.",
+    "should_trigger": true
+  },
+  {
+    "query": "Help me scope a new CLI tool that validates Kubernetes RBAC manifests in CI and produce an executable product spec.",
+    "should_trigger": true
+  },
+  {
+    "query": "We have a rough idea for an internal customer-refund approval web app; ask me what you need to write a complete PRD.",
+    "should_trigger": true
+  },
+  {
+    "query": "Turn these messy founder notes for a webhook Transformation API into a concrete Product Spec document.",
+    "should_trigger": true
+  },
+  {
+    "query": "I'm building a macOS menu-bar timer for contractors who bill in 6-minute increments—let's nail down the requirements and spec it.",
+    "should_trigger": true
+  },
+  {
+    "query": "Audit the existing ./apps/dashboard codebase and infer a current-state Product Spec showing what is already built.",
+    "should_trigger": false
+  },
+  {
+    "query": "Fix the race condition in src/workers/webhookRetry.ts where duplicate deliveries fire on timeout.",
+    "should_trigger": false
+  },
+  {
+    "query": "Proofread docs/billing-v3-spec.md for grammar and passive voice without changing any product decisions.",
+    "should_trigger": false
+  },
+  {
+    "query": "Should we partition our Postgres events table by month or week for 500M rows? Give purely database-level tuning advice.",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a Product Hunt launch announcement and three X posts for our changelog tool.",
+    "should_trigger": false
+  }
+]

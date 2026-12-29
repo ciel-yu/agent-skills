@@ -7,21 +7,10 @@ description: 'Use when reviewing, linting, tightening, or rewriting an existing 
 
 Review or polish an existing Agent Skill against the specification, target-client behavior, and observed task results. Do not force a taxonomy or claim improvement without evaluation.
 
-## Use When
+## Scope
 
-Use when the user asks to:
-
-- review, lint, tighten, or rewrite an existing `SKILL.md`
-- improve description triggering or reduce false activation
-- split detailed content into on-demand resources
-- audit bundled scripts, references, assets, and links before publishing
-- compare an edited skill with its prior version or a no-skill baseline
-
-Do **not** use for:
-
-- designing a brand-new skill from a blank page
-- `AGENTS.md` or other repository instruction files
-- general Markdown cleanup or application code
+- Targets a single existing skill directory (`SKILL.md` plus its `references/`, `assets/`, `scripts/`, and `evals/`): specification compliance, description routing, progressive disclosure, script/resource safety, and paired evaluation.
+- Route multi-skill merges or splits to `skill-surgery`, repository instruction files to `improve-agents-md`, and blank-page skill creation to a skill-authoring workflow.
 
 ## Modes and Depth
 

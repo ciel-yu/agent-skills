@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Read this repo and write a current-state PRD explaining what features are actually shipped right now.",
+    "should_trigger": true
+  },
+  {
+    "query": "We inherited legacy-portal/ with zero product docs before a rewrite—reverse-engineer a Product Spec from the routes, UI copy, and database models.",
+    "should_trigger": true
+  },
+  {
+    "query": "Audit our CLI and backend handlers to infer a product requirements doc with observed vs inferred behavior and open questions.",
+    "should_trigger": true
+  },
+  {
+    "query": "What does this app currently do from a user's perspective? Reconstruct the user flows, roles, and live integrations into a spec.",
+    "should_trigger": true
+  },
+  {
+    "query": "Generate an evidence-backed product specification from ./packages/web and ./packages/api so our new PM knows what exists today.",
+    "should_trigger": true
+  },
+  {
+    "query": "I have an idea for a new B2B expense approval app—interview me and help me write a PRD from scratch.",
+    "should_trigger": false
+  },
+  {
+    "query": "Draw a Mermaid system architecture diagram of our VPC, Kafka brokers, and Postgres read replicas.",
+    "should_trigger": false
+  },
+  {
+    "query": "Tighten the wording and fix typos in docs/checkout-v2-prd.md without changing any requirements.",
+    "should_trigger": false
+  },
+  {
+    "query": "Fix the off-by-one pagination bug in src/routes/invoices.ts when limit=50.",
+    "should_trigger": false
+  },
+  {
+    "query": "Write Vitest unit tests for calculateLateFee in src/billing/fees.ts.",
+    "should_trigger": false
+  }
+]

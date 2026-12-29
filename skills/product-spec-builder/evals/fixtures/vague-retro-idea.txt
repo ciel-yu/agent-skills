@@ -1,0 +1,3 @@
+Thinking about building a smart team retro app for remote startups.
+Existing retro boards feel super stale and boring, people just write "good sprint" and leave.
+Maybe AI can make it better or smarter somehow? Not sure on screens yet, just want a clean UX that teams will love.

@@ -33,6 +33,25 @@ codex --cd path/to/subdir --ask-for-approval never "List the instruction sources
 
 Source: [OpenAI, Custom instructions with AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
 
+## Cursor
+
+Cursor supports `AGENTS.md` in the project root and subdirectories alongside `.cursor/rules/*.mdc` (plain `.md` files inside `.cursor/rules` are ignored):
+
+- **Nested loading is dynamic:** when the agent reads, creates, or edits files in a subdirectory, Cursor attaches that directory's nested `AGENTS.md` (once per conversation) and combines it with parent `AGENTS.md` files, with nearer instructions taking precedence.
+- **Contrast with Codex:** nested `AGENTS.md` files below workspace root work in Cursor during root-started sessions when files in that subtree are touched, whereas Codex's startup chain stops at `cwd`.
+- **Deduplication:** when `CLAUDE.md` is a symlink, hard link, or identical copy of `AGENTS.md`, Cursor injects the instructions once rather than duplicating them.
+
+Source: [Cursor, Rules](https://cursor.com/docs/rules).
+
+## Claude Code
+
+Claude Code natively centers on `CLAUDE.md` (`./CLAUDE.md`, `./.claude/CLAUDE.md`, `CLAUDE.local.md`, and `~/.claude/CLAUDE.md`), concatenating discovered files from broadest to most specific scope and reloading project-root instructions after compaction:
+
+- **Direct `AGENTS.md` fallback (v2.1.277+):** when a repository has `AGENTS.md` and **no** `CLAUDE.md` or `CLAUDE.local.md`, Claude Code reads `AGENTS.md` directly unless `/config` (`Project instructions`) restricts it.
+- **Silent override trap:** adding `CLAUDE.md` or a personal `CLAUDE.local.md` disables the `AGENTS.md` fallback unless `CLAUDE.md` explicitly imports `@AGENTS.md` (preferred over symlinks on Windows, where `ln -s` requires Developer Mode or Administrator privileges) or `/config` is configured to read both.
+
+Source: [Anthropic, Claude Code memory](https://code.claude.com/docs/en/memory).
+
 ## GitHub Copilot agents
 
 GitHub documents these behaviors for agent instructions:
@@ -48,9 +67,7 @@ Source: [GitHub, Adding repository custom instructions](https://docs.github.com/
 
 ## Configurable consumers
 
-Some clients can be configured to treat `AGENTS.md` as a context filename even when it is not their default. Configuration is part of the loading contract; do not assume another developer or CI agent shares it. Record the required setting and verify it in the target environment.
-
-For example, Gemini CLI documents `context.fileName` and hierarchical plus just-in-time context loading. Only apply those semantics after confirming that `AGENTS.md` is configured as a context filename.
+Some clients can be configured to treat `AGENTS.md` as a context filename even when it is not their default (for example, Gemini CLI's `context.fileName` with hierarchical and just-in-time loading). Configuration is part of the loading contract; do not assume another developer or CI agent shares it. Record the required setting and verify it in the target environment.
 
 Source: [Gemini CLI, Provide context with GEMINI.md files](https://geminicli.com/docs/cli/gemini-md/).
 
@@ -58,6 +75,6 @@ Source: [Gemini CLI, Provide context with GEMINI.md files](https://geminicli.com
 
 1. List every required consumer.
 2. Build a small matrix: filename, traversal, merge or replacement, timing, limit, verification method.
-3. Use the simplest layout whose behavior is documented for all required consumers.
-4. If semantics conflict, keep one root `AGENTS.md` and move client-specific behavior into that client's configuration rather than pretending nested files are portable.
+3. Use the simplest layout whose behavior is documented for all required consumers (note especially the Codex startup-`cwd` vs Cursor/Copilot file-touch nested difference, and Claude Code's `CLAUDE.md` override trap).
+4. If semantics conflict, keep one root `AGENTS.md` (with `@AGENTS.md` in `CLAUDE.md` only if Claude-specific additions exist) rather than pretending nested files load identically everywhere.
 5. Report any unverified consumer; do not invent a shared precedence rule.

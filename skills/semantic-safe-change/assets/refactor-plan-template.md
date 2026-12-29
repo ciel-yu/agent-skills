@@ -1,6 +1,6 @@
 # Semantic-Safe Implementation Refactor Plan
 
-Use this template for `audit` mode output. Fill every section; mark unknowns explicitly rather than leaving them blank.
+Use this template for Variant A `audit` output (or pre-implementation planning on the Full Pipeline in `execute` mode). Fill every applicable section; mark unknowns explicitly rather than leaving blanks.
 
 ---
 
@@ -9,100 +9,100 @@ Use this template for `audit` mode output. Fill every section; mark unknowns exp
 
 - Date:
 - Author:
-- Mode: audit | replace
+- Variant: A — Implementation Refactor
+- Mode: audit | execute
 
 ---
 
-## Target Surface
-- Files / modules / services:
-- Entry points:
-- Downstream consumers:
+## Target Unit & Boundary
+
+- Unit boundary (inside vs outside):
+- Entry points (`L1` / `L2`):
+- Observers checked (callers, runtime, persistence, downstream, users, integrators):
 
 ---
 
 ## Detected Intent
+
 - User intent:
 - Artifact intent:
 - System intent:
-- Confidence: High | Medium | Low
-- Evidence sources:
+- Confidence: high | medium | low
+- Ranked evidence sources:
 
 ---
 
 ## Preservation Boundary
-Layers that must remain stable:
-- [ ] Behavior (outputs, side effects, errors, ordering)
-- [ ] Contract (APIs, schemas, events, return shapes)
-- [ ] Domain meaning (concepts, lifecycle, canonical terms)
-- [ ] Names (public identifiers, semantically loaded labels)
 
-Layers allowed to change (state explicitly):
+- Default-preserve layers: `L1 Discovery`, `L2 Shape`, `L3 Behavior`, `L4 Effects`, `L5 Failure`, `L6 Temporal`, `L7 Meaning`
+- Layers allowed to change (internal mechanics only unless gated):
 
 ---
 
-## Legacy Behavior Inventory
-| Behavior | Class | Evidence | Action | Notes |
-|---|---|---|---|---|
-| | Intentional / Relied-upon accidental / Ambiguous / Dead | | Preserve / Flag / Drop | |
+## Semantic Surface & Legacy Behavior Inventory
+
+| ID | Layer | Observed by | Statement (true today) | Evidence | Confidence | Class | Verdict |
+|---|---|---|---|---|---|---|---|
+| | L1–L7 | | | | high / medium / low | Required / Relied-on incidental / Ambiguous / Dead | Preserve / Decision-required / Free-to-change |
 
 ---
 
-## Semantic Contract
-- Purpose:
-- Detected intent + confidence:
-- Preservation boundary:
-- Canonical terms:
-- Inputs:
-- Outputs:
-- Invariants:
-- Side effects:
-- Error behavior:
-- Public/shared boundaries:
-- Compatibility constraints:
+## Semantic Contract Summary
+
+- Domain purpose & canonical terms (`L7`):
+- Inputs & callable shape (`L1–L2`):
+- Outputs & invariants (`L3`):
+- Side effects (`L4`):
+- Error & retry behavior (`L5`):
+- Ordering, init, & lifecycle guarantees (`L6`):
 - Known ambiguities:
 
 ---
 
-## Replacement Seam
-- Chosen seam:
-- Why this seam:
-- Boundary introduced or reused:
-- Caller impact:
+## Replacement Seam & Bridge Plan
+
+- Chosen seam (same-interface module / façade / adapter / branch-by-abstraction / strangler / flag):
+- Why this is the smallest clean seam:
+- Legacy touchpoints:
 - Rollback path:
-- Equivalence check point:
-- Residual legacy touchpoints:
+
+| Bridge (if any) | Type | Owner | Removal condition | Expected lifetime | Remaining callers |
+|---|---|---|---|---|---|
+| | | | | | |
 
 ---
 
 ## Equivalence Plan
-- Preserved layers to check:
-- Evidence methods:
-- Automation possible: Yes | Partial | No
-- If partial/no, manual coverage plan:
-- Remaining ambiguities:
+
+| Preserved ID / Layer | Evidence method | Locator / command | Automation |
+|---|---|---|---|
+| | existing test / characterization / fixture diff / transcript | | Yes / Partial / No |
+
+- Manual coverage rationale (if Partial/No):
 
 ---
 
-## ADR Requirement
-- Required: Yes | No
-- If yes, reason:
-- If yes, draft title:
+## Gate / ADR Requirement
+
+- Gate opened (`Decision-required` items present): Yes | No
+- Blocking decisions / draft ADR summary (if Yes):
 
 ---
 
-## Risk List
+## Risk List & Debt Carry-Forwards
+
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
 | | | | |
 
----
-
-## Debt Carry-Forwards
-Items that cannot be cleaned in this refactor:
+- Relied-on incidental quirks preserved:
+- Confirmed Dead behaviors dropped:
+- Deferred debt carry-forwards:
 
 ---
 
 ## Next Steps
+
 1.
 2.
 3.

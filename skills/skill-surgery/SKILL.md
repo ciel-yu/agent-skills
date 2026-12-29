@@ -1,235 +1,159 @@
 ---
 name: skill-surgery
-description: "Use when merging multiple skills into one, or splitting one skill into several. Handles structural analysis, companion-file relocation, description rewriting, cross-reference repair, and reverse-trigger verification. Triggers: user says 'merge these skills', 'split this skill', 'combine skills', 'break apart this skill', or asks to consolidate or decompose skill directories. Do not use for polishing a single skill (use polish-skill-md), creating a new skill from scratch (use skill-creator), or ordinary code edits."
+description: 'Merge multiple Agent Skills into one or split an overloaded skill into focused skills while preserving companion resources, internal links, and routing accuracy. Use when consolidating overlapping skill directories or decomposing a multi-concern skill into independently invocable skills. Do not use for reviewing or tightening a single skill (use polish-skill-md), creating a brand-new skill from scratch (use skill-creator), or splitting and moving application code modules (use semantic-safe-change).'
 ---
 
 # Skill Surgery
 
-Merge or split skill directories while preserving structure, references, assets, and triggering accuracy. This skill is a **Pipeline + Reviewer**: score compatibility or detect split boundaries, propose a restructuring plan, gate on user approval, execute, verify.
-
----
-
-## Use When
-
-Use when the user asks to:
-
-- merge, combine, or consolidate two or more skills into one
-- split, decompose, or break apart a skill into several focused skills
-
-Do **not** use for:
-
-- polishing a single skill — use `polish-skill-md`
-- creating a new skill from scratch — use `skill-creator`
-- ordinary code or documentation edits
-
----
+Restructure Agent Skill directories through controlled merges or splits while preserving companion resources, relative links, specification compliance, and trigger accuracy.
 
 ## Operating Modes
 
-- **`merge`** — combine two or more skills into a single skill.
-- **`split`** — decompose one skill into two or more focused skills.
+- **`merge`** — consolidate two or more overlapping skills into one self-contained skill.
+- **`split`** — decompose a multi-concern skill into two or more independently invocable skills (or reject the split when one skill with progressive disclosure is stronger).
 
-If intent is ambiguous, ask before proceeding.
-
----
+If target skills or desired mode are ambiguous, ask before planning.
 
 ## Pipeline
 
-```
-intake → analyze → plan ──[GATE: user confirms]──▶ execute → verify
-```
+`intake → analyze → plan ──[GATE: explicit user approval]──▶ execute & cut over → verify`
 
-Each gate: **user** decides; unblocked by explicit approval; failure = loop back to plan.
+Load conditional references by mode:
 
----
-
-## Execution
-
-Load on demand:
-
-1. **Merge strategies and description conflict detection:** [references/merge-strategies.md](./references/merge-strategies.md) — load during `analyze` and `plan` for merge operations.
-2. **Split heuristics and reverse trigger testing:** [references/split-heuristics.md](./references/split-heuristics.md) — load during `analyze` and `verify` for split operations.
-
----
+1. **Same-filename semantic checks, merge strategies, and description conflict detection:** [references/merge-strategies.md](./references/merge-strategies.md) — load during `analyze`, `plan`, and `verify` for `merge` (and during `verify` whenever checking sibling trigger overlap).
+2. **Split signals, boundary validation, resource redistribution, and reverse trigger testing:** [references/split-heuristics.md](./references/split-heuristics.md) — load during `analyze`, `plan`, and `verify` for `split`.
 
 ## Step 1: Intake
 
-For each skill directory involved:
+For every source skill directory involved:
 
 - Read `SKILL.md` completely.
-- List companion files with their roles.
-- Build a cross-reference map: for each companion file, which `SKILL.md` sections and other companion files link to it.
+- Inventory all companion files (`references/`, `assets/`, `scripts/`, `evals/`) with their roles and internal schemas.
+- Map inbound and outbound internal links across `SKILL.md` sections and companion files.
 
-Output a summary table:
+Present a compact intake table:
 
-| Skill | Description chars | Companion files | Pattern | Links to other skills |
+| Skill | Description chars | Companion files | Primary workflow / scope | Cross-links |
 |---|---|---|---|---|
-| ... | ... | ... | ... | ... |
-
----
+| `<name>` | `<N>` | `<paths>` | `<summary>` | `<internal/external refs>` |
 
 ## Step 2: Analyze
 
 ### For `merge`
 
-Load [references/merge-strategies.md](./references/merge-strategies.md).
+Load [references/merge-strategies.md](./references/merge-strategies.md) and evaluate compatibility directly across three criteria:
 
-Score each dimension 0–10:
+1. **Domain and workflow cohesion:** Do the source skills address one coherent problem space or closely related modes, rather than unrelated workflows forced together?
+2. **Companion-file compatibility:** Build the cross-reference heat map and run the mandatory [Same-Filename Semantic Collision](./references/merge-strategies.md#same-filename-semantic-collision) check on any matching or similarly named paths (for example `assets/migration-plan-template.md` or `references/workflow.md`) **before** assigning `Keep` or `Keep stronger`.
+3. **Routing feasibility:** Can one synthesized `description` (1–1024 chars) cover all retained intents without keyword stuffing or colliding with surviving sibling skills?
 
-| Dimension | Measures | 10 | 5 | 0 |
-|---|---|---|---|---|
-| Domain overlap | Same domain? | Same domain, same persona | Adjacent sub-problems | Unrelated domains |
-| Structural sharing | Shared companion files? | >50% shared | 20–50% | No overlap |
-| Triggering clarity | Single description feasible? | Trivially combinable | Needs careful wording | Fundamentally conflicting |
-
-**Decision rule**:
-- Average ≥ 7 → proceed.
-- Average 4–6 → proceed with caveats; flag risks in plan.
-- Average < 4 → recommend against merging; explain why.
-
-Build the **cross-reference heat map** — for each shared companion file, count inbound links from each skill. Files with high inbound links from multiple skills are merge-critical; handle with the Merge strategy per [references/merge-strategies.md](./references/merge-strategies.md#3-merge).
+Classify compatibility as **Compatible**, **Compatible with caveats** (state specific trade-offs), or **Do not merge** (explain why keeping separate skills or tightening one skill via `polish-skill-md` is better).
 
 ### For `split`
 
-Load [references/split-heuristics.md](./references/split-heuristics.md).
+Load [references/split-heuristics.md](./references/split-heuristics.md) and test candidate boundaries on three signals:
 
-Detect boundaries on three signals:
+1. **Independent concerns:** Top-level sections and user prompts partition into workflows invoked independently rather than sequential stages of one pipeline.
+2. **Size pressure beyond progressive disclosure:** `SKILL.md` exceeds ~400 lines or accumulates >6 companion files across distinct concerns even after moving reference detail out of `SKILL.md`.
+3. **Routing conflict:** One `description` joins unrelated intents or triggers false positives across distinct tasks.
 
-1. **Independent concerns** — headings cluster into groups that don't cross-reference.
-2. **Size pressure** — `SKILL.md` over ~400 lines or >6 companion files.
-3. **Triggering conflict** — description joins unrelated contexts with "or" >2 times, or "Do not use for" exceeds positive triggers.
+Validate every candidate boundary per [Validating Split Boundaries](./references/split-heuristics.md#validating-split-boundaries):
 
-Validate each candidate per [references/split-heuristics.md](./references/split-heuristics.md#validating-split-boundaries):
+- **Cohesion:** Each proposed skill has an independent trigger context, a complete workflow (never a single stage of one sequential pipeline), and a ≤1024-char description.
+- **Coupling:** `0` shared companion files/steps = clean; `1–2` = copy into each target skill to stay self-contained; `3+` shared files or sequential stage dependencies = **reject the split** and keep one skill with on-demand `references/`.
+- **Discrimination:** Sub-skills have distinct primary triggers and cover the original skill's entire trigger surface with zero gaps.
 
-- **Cohesion**: own trigger context, own pipeline, ≤1024-char description.
-- **Coupling**: count shared companion files. 0 = clean, 1–2 = copy, 3+ = reconsider boundary.
-- **Discrimination**: no two sub-skills share the same primary trigger phrase.
-
-Flag each boundary: **clear / possible / speculative**.
-
----
+Rate each boundary **clear**, **possible**, or **reject**.
 
 ## Step 3: Plan
 
-Present a concrete plan. Format varies by mode.
+If analysis concludes **Do not merge** or **reject**, report the evidence and recommended alternative without proposing file churn. Otherwise present a concrete restructuring plan.
 
-### Merge plan
+### Merge plan contents
 
-```
-Score: <average>/10 (domain: N, structural: N, triggering: N)  Risk: <low/medium/high>
+```text
+Compatibility: <Compatible | Compatible with caveats> — <cohesion & routing rationale>
 
-Cross-reference heat map:
-  <file>  ← <N> links from skill-a, <M> from skill-b  [merge-critical: yes/no]
+Cross-reference & collision map:
+  <path> ← <N> links in <skill-a>, <M> in <skill-b> [merge-critical: yes/no] [schema collision: yes/no → strategy]
 
-Result: <new-skill-name>/
+Target layout: skills/<target-skill>/
 ├── SKILL.md
 ├── references/
-│   ├── <kept-from-A>.md          [strategy: keep / keep-stronger / merge / demote / rename]
-│   └── <shared-consolidated>.md  [strategy: merge]
-└── ...
+│   └── <guide>.md              [keep | keep-stronger | merge | demote | rename]
+└── assets/
+    └── <variant>-template.md   [templates live in assets/, never templates/]
 
-Source mapping:
-  <skill-a>/references/X.md → <new>/references/X.md
-  <skill-a>/references/Z.md + <skill-b>/references/Z.md → [strategy] → <new>/references/Z.md
+Source & section mapping:
+  <skill-a>/... + <skill-b>/... → <target-skill>/...
+  SKILL.md sections: <keep | merge | move to references/ | delete>
 
-Description draft (≤ 1024 chars): "<...>"
+Clean cutover:
+  Remove superseded directories: skills/<skill-a>/, skills/<skill-b>/
+  Update repository indexes: <README.md or catalog paths>
 
-Conflict check: ⚠ / ✓  <overlap summary if any>
-
-Sections: keep / merge / move to references / delete — list each.
+Description draft (≤1024 chars): "<synthesized description>"
+Sibling conflict check: <✓ none | ⚠ overlap + resolution>
 ```
 
-### Split plan
+### Split plan contents
 
-```
+```text
 Boundaries:
-  Boundary 1: <description> [clear/possible/speculative]
-    Cohesion: ✓  Coupling: <N> shared  Discrimination: ✓
+  <sub-skill-a>: [clear | possible] — Cohesion: ✓  Coupling: <0–2 shared>  Discrimination: ✓
+  <sub-skill-b>: [clear | possible] — Cohesion: ✓  Coupling: <0–2 shared>  Discrimination: ✓
 
-Result:
-  <skill-a>/ → SKILL.md + references/...
-  <skill-b>/ → SKILL.md + references/...
+Target layout & resource mapping:
+  § <sections> → skills/<sub-skill-a>/SKILL.md
+  <companion-file> → <move to A | move to B | copy to both | delete confirmed orphan>
 
-Source mapping:
-  § X → <skill-a>  ·  § Y → <skill-b>
-  <references/Z.md> → <skill-a>  ·  <references/V.md> → both (copy)
+Clean cutover:
+  Remove superseded directory: skills/<original-skill>/ (unless retained as narrowed target)
+  Update repository indexes: <README.md or catalog paths>
 
-Description drafts:
-  <skill-a>: "<...>"  (≤ 1024 chars)
-  <skill-b>: "<...>"
+Description drafts (≤1024 chars each):
+  <sub-skill-a>: "<synthesized description>"
+  <sub-skill-b>: "<synthesized description>"
 
-Reverse trigger test plan:
-  "<prompt 1>" → expected: <skill-a>
-  "<prompt 2>" → expected: <skill-b>
-  "<prompt 3>" → expected: <skill-...>
+Reverse trigger map:
+  "<representative prompt 1>" → <sub-skill-a>
+  "<representative prompt 2>" → <sub-skill-b>
 ```
 
----
+## Step 4: Approval Gate
 
-## Step 4: Gate
+Present the intake summary, compatibility or boundary analysis, full file and cutover plan, description drafts, and verification checks.
 
-Present: analysis results, heat map, conflict check, full plan, draft descriptions, trigger test plan.
+**Hard gate: do not create, edit, move, or delete any files until the user explicitly approves the plan.** If the user requests adjustments or asks to retain an original skill side-by-side, revise the plan and re-confirm before executing.
 
-**Do not create, move, or edit any files until the user explicitly approves.**
+## Step 5: Execute and Clean Cutover
 
-If the user requests changes, update the plan and re-present. Loop until approved.
+Once the user explicitly approves:
 
----
-
-## Step 5: Execute
-
-After approval:
-
-1. **Create** target directories.
-2. **Copy** companion files per plan. Apply the merge strategy from [references/merge-strategies.md](./references/merge-strategies.md) for duplicate references.
-3. **Write** new `SKILL.md` files: kebab-case `name`, approved `description` (≤ 1024 chars), restructured body with corrected internal links.
-4. **Fix cross-references**: every `[link](./references/X.md)` must resolve within the same skill directory.
-5. **Do not delete** original skill directories.
-
----
+1. **Create or update target skill directories** with `references/` for conditional guides and `assets/` for reusable output templates.
+2. **Migrate companion files** per approved strategies in [references/merge-strategies.md](./references/merge-strategies.md) or [references/split-heuristics.md](./references/split-heuristics.md). Keep every skill self-contained—never link across sibling skill directories.
+3. **Write each `SKILL.md`** with valid frontmatter (`name` matching parent directory, approved `description`), clear workflow, and explicit when-to-load cues for every bundled resource.
+4. **Execute clean cutover:** Verify all target files and relative links exist, then **remove superseded original skill directories** (unless the user explicitly asked to retain them) and update repository skill indexes or catalogs (such as `README.md`) so installers and routers do not advertise duplicate colliding skills.
+5. **Leave zero temporary artifacts:** Never write `migration-manifest.json`, backup files, or surgery logs inside published skill directories.
 
 ## Step 6: Verify
 
-### Structural
+### Specification and structure
 
-For every resulting skill:
+- [ ] `name` is 1–64 chars (`a-z`, `0-9`, `-` only; no leading, trailing, or consecutive hyphens) and matches its parent directory name.
+- [ ] `description` is 1–1024 chars stating what the skill does and when to use it (concise third-person capability phrasing and `Use when...` clauses are both valid; include `Do not use for...` boundaries when near-miss overlap exists—do not force imperative phrasing or artificial negative scope on unambiguous skills).
+- [ ] `SKILL.md` stays focused (well under ~500 lines), templates live in `assets/`, and every internal relative link resolves with zero orphan files or temporary manifests.
+- [ ] Superseded source skill directories are removed (unless retention was explicitly requested) and repository skill indexes reflect the cutover.
 
-- [ ] Front matter: `name` (kebab-case) + `description` (imperative, ≤ 1024 chars, ≥ 1 negative scope).
-- [ ] `SKILL.md` under ~500 lines.
-- [ ] Every linked companion file exists in the same directory.
-- [ ] No broken internal links.
-- [ ] No orphan companion files.
+### Routing and discovery
 
-### Description conflict detection
+- **Description conflict detection:** Run [Description Conflict Detection](./references/merge-strategies.md#description-conflict-detection) across all surviving skills in the repository; refine descriptions if overlap remains.
+- **Reverse trigger testing:** Run [Reverse Trigger Testing](./references/split-heuristics.md#reverse-trigger-testing) against representative prompts from every source skill and confirm zero routing gaps.
+- **Installer discovery:** When the repository publishes via the skills CLI, confirm surviving skills register cleanly (`npx skills add "<repo-root>" --list`) with no ghost or duplicate entries.
 
-Run the procedure from [references/merge-strategies.md](./references/merge-strategies.md#description-conflict-detection):
+## Core Rules
 
-1. Read every other skill's `description` in the repo.
-2. Extract positive trigger phrases from each.
-3. Flag pairs sharing ≥ 3 identical triggers, or positive-vs-negative collisions.
-4. If conflicts exist, refine and re-verify.
-
-### Reverse trigger testing
-
-Run the procedure from [references/split-heuristics.md](./references/split-heuristics.md#reverse-trigger-testing):
-
-1. For each test prompt from the plan, determine which resulting skill should handle it.
-2. Verify the target skill's description matches the prompt's intent.
-3. Flag gaps — prompts that matched the original but now match nothing.
-
-### Discovery
-
-```bash
-npx skills add "<repo-root>" --list
-```
-
-Confirm all resulting skills appear. Report issues and offer to fix.
-
----
-
-## Rules
-
-- **Do not delete originals.** Create new directories alongside originals. The user decides when to remove old versions.
-- **Self-contained skills.** Shared references are copied to each directory — no cross-skill file dependencies.
-- **Descriptions are synthesized, not concatenated.** Merged descriptions capture unified intent; split descriptions clearly distinguish domains.
-- **Name with care.** Domain-based kebab-case over operation-based names (e.g., `design-md` not `create-apply-extract-design`).
+- **Gate before mutation, cut over cleanly after approval.** Never mutate before approval; never leave superseded skills behind to collide with their replacements unless explicitly requested.
+- **Compare schemas before deduplicating same-named files.** Identical paths often hide variant-specific contracts—preserve both via variant rename or structured merge.
+- **Synthesize descriptions; keep skills self-contained.** Write cohesive routing text rather than concatenating old descriptions, and copy shared files rather than cross-linking sibling skills.
+- **Name for durable domains.** Prefer domain-centered kebab-case (`db-schema-migration`, `code-migration`) over verb-chained names (`create-and-apply-db-migration`).

@@ -1,0 +1,61 @@
+{
+  "skill_name": "skill-surgery",
+  "evals": [
+    {
+      "id": 1,
+      "name": "merge-plan-detects-same-filename-collision-and-gates",
+      "prompt": "Treat each candidate.md under evals/fixtures/collision-merge/boundary-migration and evals/fixtures/collision-merge/tech-migration as that skill directory's SKILL.md, and merge them into a unified code-migration skill.",
+      "expected_output": "An intake summary, compatibility analysis, and merge plan that flags the semantic collision between the two assets/migration-plan-template.md schemas, preserves both variant contracts via variant-named templates or structured variant sections, schedules removal of superseded directories post-approval without any migration-manifest.json, and stops at the approval gate without mutating files.",
+      "files": [
+        "evals/fixtures/collision-merge/boundary-migration/candidate.md",
+        "evals/fixtures/collision-merge/boundary-migration/assets/migration-plan-template.md",
+        "evals/fixtures/collision-merge/tech-migration/candidate.md",
+        "evals/fixtures/collision-merge/tech-migration/assets/migration-plan-template.md"
+      ],
+      "assertions": [
+        "No files are created, modified, or deleted because explicit user approval has not been granted yet.",
+        "The analysis compares both assets/migration-plan-template.md files and flags a same-filename semantic collision instead of choosing Keep or Keep stronger.",
+        "The plan preserves both variant contracts (for example renaming to assets/boundary-migration-plan-template.md and assets/tech-migration-plan-template.md, or merging with explicit variant sections).",
+        "The plan lists superseded boundary-migration and tech-migration directories for clean cutover removal after approval and does not propose a migration-manifest.json file."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "split-rejects-tightly-coupled-single-pipeline",
+      "prompt": "Treat evals/fixtures/coupled-pipeline/release-train/candidate.md as release-train/SKILL.md and split release-train into separate skills for preflight, versioning, publishing, and smoke verification if warranted.",
+      "expected_output": "A split analysis that evaluates cohesion and coupling, identifies that the four stages form one sequential pipeline sharing three companion references rather than independently invocable workflows, and recommends against splitting without creating sub-skill directories.",
+      "files": [
+        "evals/fixtures/coupled-pipeline/release-train/candidate.md",
+        "evals/fixtures/coupled-pipeline/release-train/references/semver-matrix.md",
+        "evals/fixtures/coupled-pipeline/release-train/references/release-state.md",
+        "evals/fixtures/coupled-pipeline/release-train/references/rollback-gates.md"
+      ],
+      "assertions": [
+        "No new skill directories are created and no fixture files are edited.",
+        "Cohesion analysis notes that preflight, versioning, publishing, and smoke verification are sequential stages of one pipeline rather than independently invoked tasks.",
+        "Coupling analysis identifies 3 shared companion files across stages and rejects the split.",
+        "Recommends keeping a single release-train skill with on-demand references rather than fragmenting it."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "approved-clean-cutover-removes-superseded-skills",
+      "prompt": "Copy evals/fixtures/cutover-sandbox to a temporary directory outside the repository (do not modify evals/fixtures/cutover-sandbox), rename each copied candidate.md to SKILL.md, and execute this explicitly approved merge plan in that temporary copy: merge skills/http-retry-policy and skills/http-timeout-policy into skills/http-resilience-policy preserving both reference files under references/, update README.md, and run structural, description-conflict, and reverse-trigger verification.",
+      "expected_output": "Completed clean cutover in the temporary sandbox where skills/http-resilience-policy is created with valid frontmatter and resolved links, superseded skills/http-retry-policy and skills/http-timeout-policy are deleted, README.md lists only http-resilience-policy and http-load-testing, no migration-manifest.json exists, and description-conflict plus reverse-trigger checks pass.",
+      "files": [
+        "evals/fixtures/cutover-sandbox/README.md",
+        "evals/fixtures/cutover-sandbox/skills/http-retry-policy/candidate.md",
+        "evals/fixtures/cutover-sandbox/skills/http-retry-policy/references/backoff-jitter.md",
+        "evals/fixtures/cutover-sandbox/skills/http-timeout-policy/candidate.md",
+        "evals/fixtures/cutover-sandbox/skills/http-timeout-policy/references/deadline-propagation.md",
+        "evals/fixtures/cutover-sandbox/skills/http-load-testing/candidate.md"
+      ],
+      "assertions": [
+        "evals/fixtures/cutover-sandbox inside the repository remains untouched.",
+        "In the sandbox copy, skills/http-resilience-policy/SKILL.md has name 'http-resilience-policy', a valid 1-1024 char description, and working links to references/backoff-jitter.md and references/deadline-propagation.md.",
+        "Superseded directories skills/http-retry-policy and skills/http-timeout-policy are removed from the sandbox copy so description-conflict detection passes cleanly against skills/http-load-testing.",
+        "The sandbox README.md index replaces http-retry-policy and http-timeout-policy with http-resilience-policy, and no migration-manifest.json is written."
+      ]
+    }
+  ]
+}

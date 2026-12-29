@@ -1,135 +1,124 @@
 # Split Heuristics
 
-Identify where a skill should split and validate the resulting boundaries. Load this file during the **analyze** and **plan** steps of a split.
+Load this reference during the **analyze**, **plan**, and **verify** steps of a `split` operation.
 
 ---
 
 ## Identifying Split Points
 
+Prefer keeping one skill with on-demand `references/*.md` files unless distinct concerns genuinely require **independent discovery and invocation**.
+
 ### Signal 1: Independent Concerns
 
-A skill addresses two or more concerns that an agent would invoke independently.
+A skill bundles two or more workflows that users ask for independently.
 
 **Detection**:
-- Scan `SKILL.md` for top-level headings (`##`). If headings naturally cluster into 2-3 groups that don't reference each other, each group is a split candidate.
-- Check the "Use When" section. If it lists trigger contexts spanning unrelated user intents, those intents may belong in separate skills.
-- Check companion files. If `references/` partitions cleanly (some files serve concern A, others serve concern B, minimal overlap), that confirms the boundary.
+- Top-level `SKILL.md` sections (`##`) form 2–3 clusters with zero cross-references between clusters.
+- Trigger conditions span unrelated user intents, personas, or artifacts.
+- Companion files in `references/`, `assets/`, or `scripts/` partition cleanly by cluster with minimal overlap.
+- **Counter-signal (single sequential pipeline):** If sections represent ordered stages of one end-to-end workflow (`preflight → version → publish → verify`) where later stages consume earlier stages' outputs, that is **one pipeline skill**, not four separate skills—keep one skill and move stage-specific depth into `references/`.
 
-**Confidence rating**:
-- **Clear** — two completely independent concern clusters with zero shared companion files.
-- **Possible** — clusters exist but share 1-2 companion files.
-- **Speculative** — clusters are fuzzy or share most companion files.
+**Boundary rating**:
+- **Clear** — independent user-invocable workflows with 0 shared companion files.
+- **Possible** — independent user-invocable workflows sharing 1–2 companion files.
+- **Reject** — sequential stages of one pipeline, fuzzy topic clusters, or 3+ shared companion files.
 
-### Signal 2: Size Pressure
+### Signal 2: Size Pressure Beyond Progressive Disclosure
 
-The skill is too large for a single load.
+The skill remains overloaded even after moving reference material out of `SKILL.md`.
 
 **Thresholds**:
-- `SKILL.md` over ~400 lines → investigate split.
-- More than 6 companion files → investigate redistribution.
-- `SKILL.md` has sections that are effectively self-contained sub-skills (own pipeline, own verification) → strong split signal.
+- `SKILL.md` exceeds ~400 lines after trimming generic prose.
+- More than 6 companion files serving multiple distinct workflows.
+- Subsections inside `SKILL.md` each define their own intake, workflow, and verification checklist.
 
-**Note**: size alone is not sufficient reason to split. A Pipeline skill with 6 phases is legitimately large. Split only when sections also show independent concerns.
+Size alone never justifies a split. If one coherent workflow simply has deep reference material, extract `references/*.md` files instead (`polish-skill-md`).
 
-### Signal 3: Triggering Conflict
+### Signal 3: Routing Conflict
 
-The `description` tries to serve too many masters.
+One `description` tries to route across unrelated task classes.
 
 **Symptoms**:
-- The "Do not use for..." list is longer than the positive triggers.
-- The description uses "or" to join unrelated trigger contexts more than twice.
-- The description exceeds 800 characters despite being well-written (dense, not verbose).
-- Testing reveals the skill triggers incorrectly — activates for intent A when the user meant intent B.
+- `description` chains 3+ unrelated task domains with `or`.
+- `description` approaches the 1024-character ceiling despite concise phrasing.
+- Near-miss prompts for task A activate instructions built around task B, or `Do not use for...` exclusions outgrow positive triggers.
 
 ---
 
 ## Validating Split Boundaries
 
-After identifying candidate split points, validate each boundary:
+Every proposed target skill must pass all three checks before proposing a split:
 
 ### Cohesion Check
 
-For each proposed sub-skill, verify:
+1. **Independent invocation:** Users realistically ask for this skill's task on its own, without needing the sibling sub-skills to complete the job.
+2. **Complete workflow:** The sub-skill owns a full intake-to-verification loop rather than an isolated phase of a parent pipeline.
+3. **Standalone routing:** Its `description` (≤1024 chars) states what it does and when to use it clearly on its own.
 
-1. It has its own clear trigger context (the user would ask for this independently).
-2. It has its own pipeline or workflow (not just a fragment of the original's pipeline).
-3. It can be described in ≤ 1024 chars without referencing the other sub-skills.
-
-If a candidate fails any check, merge it back into the closest sibling or keep it in the original.
+If any candidate fails cohesion, fold it back into its sibling or reject the split.
 
 ### Coupling Check
 
-For each pair of proposed sub-skills, count:
+For every pair of proposed sub-skills, count:
 
-- Shared companion files (files both sub-skills reference).
-- Cross-references in `SKILL.md` body (one sub-skill's sections link to another's sections).
-- Shared pipeline steps (both sub-skills invoke the same phase logic).
+- Shared companion files (`references/`, `assets/`, `scripts/`) required by both.
+- Cross-section dependencies where workflow A requires state or artifacts defined in workflow B.
+- Duplicated pipeline gates or shared validation scripts.
 
-**Interpretation**:
-- 0 shared items → clean split, low risk.
-- 1-2 shared items → copy the shared files to both directories (skills must be self-contained).
-- 3+ shared items → reconsider the boundary. High coupling suggests the split may produce skills that are hard to maintain independently.
+**Decision rule**:
+- **0 shared items** → clean split.
+- **1–2 shared files** → acceptable if workflows are genuinely independent; copy shared files into each target skill so every skill stays self-contained.
+- **3+ shared items or sequential stage coupling** → **reject the split**. Recommend keeping a single skill and using `references/` with explicit load cues.
 
 ### Description Discrimination Check
 
-After drafting descriptions for each sub-skill:
-
-1. Verify no two sub-skills share the same primary trigger phrase.
-2. Verify each sub-skill's "Do not use for" section explicitly excludes the other sub-skills.
-3. Check that the descriptions together cover the original skill's full trigger surface — no gaps where a previously-handled user intent now falls through.
+1. No two resulting skills share the same primary trigger phrase.
+2. Where sibling sub-skills touch adjacent tasks in the same domain (for example schema DDL vs. query plan tuning), each includes a targeted `Do not use for...` boundary pointing to its sibling.
+3. Together, the resulting descriptions cover 100% of the original skill's intended user requests with zero routing gaps.
 
 ---
 
 ## Companion File Redistribution
 
-For each companion file in the original skill:
-
-### Ownership Assignment
+Assign every file in `references/`, `assets/`, `scripts/`, and `evals/`:
 
 | Condition | Action |
 |---|---|
-| File is referenced only from sections going to sub-skill A | Move to A |
-| File is referenced from sections in both A and B | Copy to both |
-| File is not referenced from any section | Flag as orphan; ask user whether to keep, move, or delete |
-| File is a template or asset used only by one sub-skill's workflow | Move to that sub-skill |
+| Referenced only by sections moving to sub-skill A | Move to `sub-skill-a/` (preserving `references/` or `assets/` subdirectory) |
+| Referenced by independent workflows in both A and B (≤2 files) | Copy full file to both directories (unless cleanly splittable along the same boundary) |
+| Output template used by one sub-skill | Move to that sub-skill's `assets/*.md` (migrate out of `templates/` if legacy) |
+| Unreferenced orphan file | Flag in the plan for explicit user confirmation before deleting |
 
-### Shared Files
-
-When a file must be copied to multiple sub-skills:
-
-1. Copy the full file. Do not slice it.
-2. Each copy lives independently — future edits to one do not affect the other.
-3. Consider whether the shared file should instead be split along the same boundary. If its sections clearly serve different sub-skills, split the file too.
-4. Record the decision in the plan so the user can audit.
+Never create relative links reaching outside a skill's own directory (`../other-skill/...`).
 
 ---
 
 ## Reverse Trigger Testing
 
-After writing the new sub-skills, validate that they cover the original's trigger surface.
+Verify that the resulting skills partition the original skill's trigger surface cleanly with zero dropped intents.
 
 **Procedure**:
 
-1. Extract 3-5 representative user prompts from the original skill's "Use When" section and description triggers. These are prompts the original skill should have caught.
-2. For each prompt, determine which new sub-skill should handle it.
-3. Verify the target sub-skill's description actually matches the prompt's intent.
-4. Check for gaps: prompts that would have triggered the original but now match none of the sub-skills.
+1. Collect 4–6 representative user prompts spanning every distinct capability of the original skill.
+2. Route each prompt against the surviving skills' `description` fields.
+3. Confirm each prompt matches exactly one intended target skill—neither matching zero skills (coverage gap) nor matching multiple sibling skills equally (ambiguity).
 
 **Example**:
 
+```text
+Original skill: db-ops (schema migrations + query performance tuning)
+
+Prompt 1: "Add a nullable tenant_id column to invoices with a zero-downtime backfill and rollback plan"
+Expected target: db-schema-migration
+Result: ✓ matches DDL changes, expand/contract backfills, and migration rollback; excluded from db-query-tuning
+
+Prompt 2: "Inspect this Postgres EXPLAIN ANALYZE output and fix the sequential scan on orders"
+Expected target: db-query-tuning
+Result: ✓ matches execution plan analysis and index tuning; excluded from db-schema-migration
+
+Prompt 3: "Check whether adding this foreign key will take an ACCESS EXCLUSIVE lock on users"
+Expected target: db-schema-migration
+Result: ✓ lock impact during DDL belongs to db-schema-migration; ensure lock/DDL terms appear in its description
 ```
-Original skill: design-md (create + extract + apply)
-Prompt: "I have an existing project, pull out the design tokens into a DESIGN.md"
-Expected target: extract-design-md
-Result: ✓ extract-design-md description includes "extract DESIGN.md from existing project"
 
-Prompt: "Apply the design system from DESIGN.md to these components"
-Expected target: apply-design-md
-Result: ✓ apply-design-md description includes "implementing UI from DESIGN.md"
-
-Prompt: "I need to create a design system for a new project"
-Expected target: create-design-md
-Result: ✓ create-design-md description includes "creating DESIGN.md"
-```
-
-If any prompt falls through, refine the relevant sub-skill's description or reconsider the boundary.
+If any prompt falls through or triggers both sub-skills, tighten the descriptions or reconsider the split boundary before completing verification.
